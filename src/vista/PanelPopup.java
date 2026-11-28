@@ -152,9 +152,15 @@ public class PanelPopup extends javax.swing.JFrame {
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {                                         
         // TODO add your handling code here:
-    }                                        
+    }                
+    
+    public void cargarSoloImagen(Carta c) {
+        cargarImagenCarta(c);
+        bttnAtaque1.setVisible(false);
+        bttnAtaque2.setVisible(false);
+        bttnRetirar.setVisible(false);
+    }
 
-    // Ejemplo dentro de PanelPopup.java
     public void cargarPokemon(Pokemon p, int costoRetirada) {
         cargarImagenCarta(p);
         // 1. Mostrar ataque 1 (siempre existe)
