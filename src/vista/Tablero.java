@@ -11,7 +11,6 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
-
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 
@@ -21,20 +20,23 @@ import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.GroupLayout;
 import javax.swing.JFrame;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+
 
 import modelo.Carta;
 import modelo.Entrenador;
 import modelo.Jugador;
 import modelo.MotorGrafico;
-import modelo.PanelFondo;
 import modelo.Pokemon;
 import modelo.TipoEnergia;
 public class Tablero extends javax.swing.JFrame {
@@ -374,39 +376,73 @@ public class Tablero extends javax.swing.JFrame {
         dispose();
     }
 
+private final MouseAdapter mostrarCarta = new MouseAdapter() {
+    @Override
+    public void mouseEntered(MouseEvent e) {
+        PokemonPanel panel = (PokemonPanel) e.getSource();
+        Carta carta = panel.getCarta();
+        if (carta == null) return;
+
+        panelVistaPrevia.cargarSoloImagen(carta);
+        JPanel vp = panelVistaPrevia.getPanel();
+
+        // Al lado izquierdo
+        vp.setLocation(50,
+                       (getLayeredPane().getHeight() - vp.getHeight()) / 2);
+        vp.setVisible(true);
+    }
+
+    @Override
+    public void mouseExited(MouseEvent e) {
+        panelVistaPrevia.getPanel().setVisible(false);
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+        panelVistaPrevia.getPanel().setVisible(false);
+    }
+};
+
     private void initComponents() {
 
-        panelFondo = new PanelFondo("/Media/Background2.png");
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
+        panelFondo = new PanelFondo("");
+        jLabel3 = new JLabel();
+        jLabel4 = new JLabel();
         panelBanco1 = new PokemonPanel(null, false);
         panelBanco2 = new PokemonPanel(null, false);
         panelBanco3 = new PokemonPanel(null, false);
         panelBanco4 = new PokemonPanel(null, false);
-        manoRival = new javax.swing.JPanel();
+        manoRival = new JPanel();
         panelActivo = new PokemonPanel(null, false);
         panelBanco5 = new PokemonPanel(null, false);
 
-        panelMano = new javax.swing.JPanel();
-        jPanel16 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        jPanel15 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
-        jLabel6 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
-        jPanel18 = new javax.swing.JPanel();
-        jLabel17 = new javax.swing.JLabel();
-        jLabel18 = new javax.swing.JLabel();
-        jLabel19 = new javax.swing.JLabel();
-        jLabel20 = new javax.swing.JLabel();
-        jPanel13 = new javax.swing.JPanel();
+        panelMano = new JPanel();
+        jPanel16 = new JPanel();
+        jLabel2 = new JLabel();
+        jPanel15 = new JPanel();
+        jScrollPane1 = new JScrollPane();
+        jTextArea1 = new JTextArea();
+        jLabel6 = new JLabel();
+        jLabel7 = new JLabel();
+        jButton1 = new JButton();
+        jLabel8 = new JLabel();
+        jLabel9 = new JLabel();
+        jLabel10 = new JLabel();
+        jLabel11 = new JLabel();
+        jLabel12 = new JLabel();
+        jPanel18 = new JPanel();
+        jLabel17 = new JLabel();
+        jLabel18 = new JLabel();
+        jLabel19 = new JLabel();
+        jLabel20 = new JLabel();
+        jPanel13 = new JPanel();
+
+        panelVistaPrevia = new PanelPopup();
+        JPanel vistaPrevia = panelVistaPrevia.getPanel();
+        vistaPrevia.setSize(280,360);
+        vistaPrevia.setVisible(false);
+        getLayeredPane().add(vistaPrevia, JLayeredPane.POPUP_LAYER);
+
         btnRendirse = new JButton();
         panelInformacion = new PanelPopup();
         popup = new JPopupMenu();
@@ -536,7 +572,7 @@ public class Tablero extends javax.swing.JFrame {
         jPanel13.setVisible(false);
 
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        javax.swing.GroupLayout layout = new GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -563,6 +599,7 @@ public class Tablero extends javax.swing.JFrame {
         for (Carta carta : jugador.getMano()) {           // 2. una por cada carta del modelo
             PokemonPanel cp = new PokemonPanel(carta, true);
             cp.addMouseListener(clickTablero);
+            cp.addMouseListener(mostrarCarta);
             panelMano.add(cp);
         }
         panelMano.revalidate();                           // 3. recalcula el layout
@@ -613,38 +650,39 @@ public class Tablero extends javax.swing.JFrame {
 }
 
     // Variables declaration - do not modify                     
-    private javax.swing.JButton jButton1;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel18;
-    private javax.swing.JLabel jLabel19;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel20;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel panelFondo;
-    private javax.swing.JPanel panelMano; // Panel mano
-    private javax.swing.JPanel manoRival; // Panel mano rival
-    private javax.swing.JPanel jPanel13;
-    private javax.swing.JPanel jPanel15;
-    private javax.swing.JPanel jPanel16;
-    private javax.swing.JPanel jPanel18;
+    private JButton jButton1;
+    private JLabel jLabel10;
+    private JLabel jLabel11;
+    private JLabel jLabel12;
+    private JLabel jLabel17;
+    private JLabel jLabel18;
+    private JLabel jLabel19;
+    private JLabel jLabel2;
+    private JLabel jLabel20;
+    private JLabel jLabel3;
+    private JLabel jLabel4;
+    private JLabel jLabel6;
+    private JLabel jLabel7;
+    private JLabel jLabel8;
+    private JLabel jLabel9;
+    private JPanel panelFondo;
+    private JPanel panelMano; // Panel mano
+    private JPanel manoRival; // Panel mano rival
+    private JPanel jPanel13;
+    private JPanel jPanel15;
+    private JPanel jPanel16;
+    private JPanel jPanel18;
     private PokemonPanel panelBanco1;
     private PokemonPanel panelBanco2;
     private PokemonPanel panelBanco3;
     private PokemonPanel panelBanco5;
     private PokemonPanel panelBanco4;
     private PokemonPanel panelActivo; // Panel pokemon activo propio
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextArea jTextArea1;
+    private JScrollPane jScrollPane1;
+    private JTextArea jTextArea1;
     private PanelPopup panelInformacion;
     private JButton btnRendirse;
+    private PanelPopup panelVistaPrevia;
     // End of variables declaration        
 
     
@@ -957,12 +995,21 @@ private void conectarEventos() {
     panelBanco4.addMouseListener(clickTablero);
     panelBanco5.addMouseListener(clickTablero);
 
+    panelActivo.addMouseListener(mostrarCarta);
+    panelActivoRival.addMouseListener(mostrarCarta);
+    panelBanco1.addMouseListener(mostrarCarta);
+    panelBanco3.addMouseListener(mostrarCarta);
+    panelBanco4.addMouseListener(mostrarCarta);
+    panelBanco5.addMouseListener(mostrarCarta);
+
+
     jLabel19.addMouseListener(clicEnergia);
     jButton1.addActionListener(e -> pasarTurno());
     btnRendirse.addActionListener(e -> rendirse());
     panelInformacion.getBttnAtaque1().addActionListener(e -> ejecutarAtaque(0));
     panelInformacion.getBttnAtaque2().addActionListener(e -> ejecutarAtaque(1));
     panelInformacion.getBttnRetirar().addActionListener(e -> iniciarRetirada());
+
 }
     private void actualizarManoRival() {
     Jugador rival = motorGrafico.jugadorRival();

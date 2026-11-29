@@ -1,7 +1,5 @@
 package vista;
 
-import modelo.PanelFondo;
-
 import javax.swing.JPanel;
 
 import java.awt.event.KeyAdapter;
