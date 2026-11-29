@@ -299,7 +299,6 @@ public class Tablero extends javax.swing.JFrame {
         establecerTamano(panelActivo, anchoCarta, altoCarta);
         establecerTamano(panelActivoRival, anchoCarta, altoCarta);
         establecerTamano(panelBanco1, anchoCarta, altoCarta);
-        establecerTamano(panelBanco2, anchoCarta, altoCarta);
         establecerTamano(panelBanco3, anchoCarta, altoCarta);
         establecerTamano(panelBanco4, anchoCarta, altoCarta);
         establecerTamano(panelBanco5, anchoCarta, altoCarta);
@@ -409,7 +408,6 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         jLabel3 = new JLabel();
         jLabel4 = new JLabel();
         panelBanco1 = new PokemonPanel(null, false);
-        panelBanco2 = new PokemonPanel(null, false);
         panelBanco3 = new PokemonPanel(null, false);
         panelBanco4 = new PokemonPanel(null, false);
         manoRival = new JPanel();
@@ -450,52 +448,49 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        panelFondo.setBackground(new java.awt.Color(255, 255, 255));
-        panelFondo.setPreferredSize(new java.awt.Dimension(550, 512));
+        panelFondo.setBackground(new Color(255, 255, 255));
+        panelFondo.setPreferredSize(new Dimension(550, 512));
         panelFondo.setLayout(null);
 
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Cartas_POCKETCG/CartaImagen.png"))); // NOI18N
+        jLabel3.setIcon(new ImageIcon(getClass().getResource("/Cartas_POCKETCG/CartaImagen.png"))); // NOI18N
 
-        jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Cartas_POCKETCG/CartaImagen.png"))); // NOI18N
+        jLabel4.setIcon(new ImageIcon(getClass().getResource("/Cartas_POCKETCG/CartaImagen.png"))); // NOI18N
 
-        panelBanco1.setBackground(new java.awt.Color(204, 255, 255));
-
-
-        panelBanco2.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco1.setBackground(new Color(182, 180, 214));
 
 
-        panelBanco3.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco3.setBackground(new Color(182, 180, 214));
 
 
-        panelBanco4.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco4.setBackground(new Color(182, 180, 214));
 
 
-        manoRival.setBackground(new java.awt.Color(204, 204, 255));
+        manoRival.setBackground(new Color(204, 204, 255));
         manoRival.setLayout(null);
 
-        panelActivo.setBackground(new java.awt.Color(204, 255, 255));
+        panelActivo.setBackground(new Color(182, 180, 214));
 
 
-        panelBanco5.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco5.setBackground(new Color(182, 180, 214));
 
 
 
-        panelMano.setBackground(new java.awt.Color(204, 204, 255));
+        panelMano.setBackground(new Color(204, 204, 255));
         panelMano.setLayout(null);
 
 
-        jPanel16.setBackground(new java.awt.Color(204, 255, 204));
+        jPanel16.setBackground(new Color(204, 255, 204));
         jPanel16.setLayout(null);
 
 
 
-        jLabel2.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel2.setForeground(new java.awt.Color(204, 0, 51));
+        jLabel2.setBackground(new Color(255, 255, 255));
+        jLabel2.setForeground(new Color(204, 0, 51));
         jLabel2.setText("Mazo rival");
         jLabel2.setOpaque(true);
 
 
-        jPanel15.setBackground(new java.awt.Color(204, 255, 204));
+        jPanel15.setBackground(new Color(204, 255, 204));
         jPanel15.setLayout(null);
 
 
@@ -504,8 +499,8 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         jScrollPane1.setViewportView(jTextArea1);
 
 
-        jLabel6.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel6.setForeground(new java.awt.Color(204, 0, 51));
+        jLabel6.setBackground(new Color(255, 255, 255));
+        jLabel6.setForeground(new Color(204, 0, 51));
         jLabel6.setText("Mazo propio");
         jLabel6.setOpaque(true);
         panelFondo.add(jLabel6);
@@ -536,7 +531,7 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         jLabel12.setOpaque(true);
 
 
-        jPanel18.setBackground(new java.awt.Color(204, 255, 204));
+        jPanel18.setBackground(new Color(204, 255, 204));
         jPanel18.setLayout(null);
 
 
@@ -557,7 +552,7 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         jLabel20.setOpaque(true);
 
 
-        jPanel13.setBackground(new java.awt.Color(204, 255, 204));
+        jPanel13.setBackground(new Color(204, 255, 204));
         jPanel13.setLayout(null);
 
         btnRendirse.setText("Rendirse");
@@ -572,20 +567,20 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         jPanel13.setVisible(false);
 
 
-        javax.swing.GroupLayout layout = new GroupLayout(getContentPane());
+        GroupLayout layout = new GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(37, 37, 37)
-                .addComponent(panelFondo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(panelFondo, GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(1288, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(panelFondo, javax.swing.GroupLayout.PREFERRED_SIZE, 716, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(panelFondo, GroupLayout.PREFERRED_SIZE, 716, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(61, 61, 61))
         );
 
@@ -673,7 +668,6 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
     private JPanel jPanel16;
     private JPanel jPanel18;
     private PokemonPanel panelBanco1;
-    private PokemonPanel panelBanco2;
     private PokemonPanel panelBanco3;
     private PokemonPanel panelBanco5;
     private PokemonPanel panelBanco4;

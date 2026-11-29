@@ -1,6 +1,8 @@
-package vista;
+package Controlador;
 
 import javax.swing.SwingUtilities;
+
+import vista.PantallaInicio;
 
 /** Punto de entrada de la aplicación. */
 public class App {
