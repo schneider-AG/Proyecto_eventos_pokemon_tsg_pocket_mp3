@@ -14,6 +14,7 @@ public class MotorGrafico {
     private boolean partidaTerminada = false;
     private Jugador ganador = null;
     private CondicionVictoria condicionVictoria = null;
+    private String ultimoEvento = "Partida iniciada";
 
 
     public MotorGrafico(
@@ -70,10 +71,11 @@ public boolean iniciarPartida() {
     }
 
     public String pasarTurno(){
-        cambiarTurno();
+        if (partidaTerminada) return "La partida ya termino.";
         if (jugadorActual().getCampo().getPokemonActivo() == null) {
-            return "Debes tener un Pokémon Activo antes de pasar el turno.";
+            return "Debes promover o colocar un Pokémon Activo antes de pasar el turno.";
         }
+        cambiarTurno();
 
         if (verificarGanador()) {
             return "FIN_PARTIDA";
@@ -95,6 +97,7 @@ public boolean iniciarPartida() {
         }
         actual.robarCarta();
         actual.generarEnergiaTurno(this.turno);
+        ultimoEvento = "Turno de " + actual.getNombre() + " iniciado";
     }
 
     public boolean esPrimerTurno(){
@@ -120,13 +123,23 @@ private void ejecutarTurno(
         if(partidaTerminada){
             return "La partida ya termino.";
         }
-        return jugadorActual().adjuntarEnergia(objetivo);
+        if (!esPokemonPropio(jugadorActual(), objetivo)) {
+            ultimoEvento = "Solo puedes unir energía a uno de tus Pokémon.";
+            return ultimoEvento;
+        }
+        String error = jugadorActual().adjuntarEnergia(objetivo);
+        ultimoEvento = error == null ? "Energía unida" : error;
+        return error;
     }
 
 public String jugarEntrenador(Entrenador entrenador, Pokemon objetivo) {
-    return jugadorActual().jugarEntrenador(entrenador, objetivo);
+    if (partidaTerminada) return "La partida ya termino.";
+    String error = jugadorActual().jugarEntrenador(entrenador, objetivo);
+    ultimoEvento = error == null ? "Entrenador usado: " + entrenador.getNombre() : error;
+    return error;
 }
     public boolean colocarPokemonEnBanca(Carta carta){
+        if (partidaTerminada || !puedeBajarBasico(carta)) return false;
         if (carta instanceof Pokemon &&
             carta.esPokemonBasico()) {
                 return jugadorActual().colocarPokemonEnJuego(carta);
@@ -135,11 +148,54 @@ public String jugarEntrenador(Entrenador entrenador, Pokemon objetivo) {
         }
 
     public boolean retirarActivo(Pokemon nuevoActivo){
-        return jugadorActual().retirarPokemonActivo(nuevoActivo);
+        if (!puedeRetirar(nuevoActivo)) return false;
+        boolean ok = jugadorActual().retirarPokemonActivo(nuevoActivo);
+        if (ok) ultimoEvento = "Pokémon activo retirado";
+        return ok;
+    }
+
+    /** Promueve un Pokémon de banca identificado por su posición visible en el snapshot. */
+    public boolean promoverDeBanca(int indiceBanca) {
+        if (partidaTerminada || indiceBanca < 0) return false;
+        List<Pokemon> banca = jugadorActual().getCampo().getBanco();
+        if (indiceBanca >= banca.size()) return false;
+        boolean promovido = jugadorActual().promoverDeBanca(banca.get(indiceBanca));
+        if (promovido) ultimoEvento = "Pokémon promovido desde la banca";
+        return promovido;
+    }
+
+    public String retirarDeBanca(int indiceBanca) {
+        Pokemon pokemon = pokemonEnUbicacion(true, indiceBanca);
+        return retirar(pokemon);
+    }
+
+    public String adjuntarEnergia(boolean activo, int indiceBanca) {
+        return adjuntarEnergia(pokemonEnUbicacion(!activo, indiceBanca));
+    }
+
+    public String jugarEntrenador(int indiceMano, boolean tieneObjetivo, boolean objetivoActivo,
+            int indiceBanca) {
+        Carta carta = cartaEnMano(indiceMano);
+        if (!(carta instanceof Entrenador entrenador)) return "La carta seleccionada no es un entrenador.";
+        Pokemon objetivo = tieneObjetivo ? pokemonEnUbicacion(!objetivoActivo, indiceBanca) : null;
+        return jugarEntrenador(entrenador, objetivo);
+    }
+
+    private Pokemon pokemonEnUbicacion(boolean banca, int indiceBanca) {
+        Jugador jugador = jugadorActual();
+        if (!banca) return jugador.getCampo().getPokemonActivo();
+        List<Pokemon> pokemonEnBanca = jugador.getCampo().getBanco();
+        return indiceBanca >= 0 && indiceBanca < pokemonEnBanca.size() ? pokemonEnBanca.get(indiceBanca) : null;
+    }
+
+    private Carta cartaEnMano(int indiceMano) {
+        List<Carta> mano = jugadorActual().getMano();
+        return indiceMano >= 0 && indiceMano < mano.size() ? mano.get(indiceMano) : null;
     }
 
     // 1. Validar antes de pedirle el clic al usuario (cumple RF9 de explicar acciones inválidas)
 public String validarRetirada() {
+    if (partidaTerminada) return "La partida ya termino.";
     if (jugadorActual().isYaRetiroEsteTurno()) {
         return "Ya retiraste un Pokémon en este turno.";
     }
@@ -183,22 +239,32 @@ public String retirar(Pokemon elegidoBanca) {
 
     jugadorActual().setYaRetiroEsteTurno(true);
     jugadorActual().desactivarTurboVelocidad();
+    ultimoEvento = "Pokémon activo retirado";
     return null;
 }
 
     public String atacar(int indiceAtaque){
-        List<Ataque> ataques = jugadorActual().getCampo().getPokemonActivo().getAtaques();
-        boolean resultado = jugadorActual().atacar(ataques.get(indiceAtaque), jugadorRival());
-        if(turno <= 1){
+        if (partidaTerminada) return "La partida ya termino.";
+        Pokemon activo = jugadorActual().getCampo().getPokemonActivo();
+        if (activo == null || indiceAtaque < 0 || indiceAtaque >= activo.getAtaques().size()) return "Ataque no válido.";
+        if(esPrimerTurno()){
             return "No se puede atacar en el primer turno.";
         }
+        Ataque ataque = activo.getAtaques().get(indiceAtaque);
+        if (!puedeAtacar(ataque)) return "No fue posible atacar (revisa tus energías o el estado del turno).";
+        boolean resultado = jugadorActual().atacar(ataque, jugadorRival());
         if (!resultado) {
             return "No fue posible atacar (revisa tus energías).";
         }
 
+        ultimoEvento = "" + activo.getNombre() + " usó " + ataque.getNombre();
         if (verificarGanador()) {
+            ultimoEvento += ". " + anunciarGanador();
             return "FIN_PARTIDA";
         }
+        String eventoAtaque = ultimoEvento;
+        pasarTurno();
+        ultimoEvento = eventoAtaque;
         return null;
     }
     
@@ -211,10 +277,12 @@ public Jugador obtenerGanador() {
         registrarVictoria(jugador1, CondicionVictoria.PUNTOS_DE_PREMIO);
     } else if (jugador2.gano()) {
         registrarVictoria(jugador2, CondicionVictoria.PUNTOS_DE_PREMIO);
-    } else if (!jugador1.tienePokemonEnJuego()) {
-        registrarVictoria(jugador2, CondicionVictoria.SIN_POKEMON);
-    } else if (!jugador2.tienePokemonEnJuego()) {
+    } else if (!esPrimerTurno()
+            && jugador1.tienePokemonEnJuego() && !jugador2.tienePokemonEnJuego()) {
         registrarVictoria(jugador1, CondicionVictoria.SIN_POKEMON);
+    } else if (!esPrimerTurno()
+            && jugador2.tienePokemonEnJuego() && !jugador1.tienePokemonEnJuego()) {
+        registrarVictoria(jugador2, CondicionVictoria.SIN_POKEMON);
     }
     return ganador;
 }
@@ -255,7 +323,12 @@ public String seleccionarCartaMano(Carta carta) {
     return null;
 }
 
+public String seleccionarCartaMano(int indiceMano) {
+    return seleccionarCartaMano(cartaEnMano(indiceMano));
+}
+
 public String jugarCartaEnCampo(Carta carta, boolean esPuestoActivo, Pokemon objetivo) {
+        if (partidaTerminada) return "La partida ya termino.";
         Jugador actual = jugadorActual();
 
         // 1. Si es Evolución, requiere hacer clic sobre un Pokémon ya en juego
@@ -265,6 +338,7 @@ public String jugarCartaEnCampo(Carta carta, boolean esPuestoActivo, Pokemon obj
                 return error;
             }
             actual.evolucionar(carta, objetivo);
+            ultimoEvento = "Evolución realizada: " + carta.getNombre();
             return null;
         }
 
@@ -284,7 +358,89 @@ public String jugarCartaEnCampo(Carta carta, boolean esPuestoActivo, Pokemon obj
             return error;
         }
         actual.colocarPokemonEnJuego(carta);
+        ultimoEvento = "Pokémon básico colocado: " + carta.getNombre();
         return null;
+}
+
+public String jugarCartaEnCampo(int indiceMano, boolean esPuestoActivo,
+        boolean tieneObjetivo, boolean objetivoActivo, int indiceBanca) {
+    Carta carta = cartaEnMano(indiceMano);
+    Pokemon objetivo = tieneObjetivo ? pokemonEnUbicacion(!objetivoActivo, indiceBanca) : null;
+    return jugarCartaEnCampo(carta, esPuestoActivo, objetivo);
+}
+
+public boolean puedeBajarBasico(Carta carta) {
+    return !partidaTerminada && jugadorActual().validarColocacion(carta) == null;
+}
+
+public boolean puedeEvolucionar(Pokemon objetivo, Carta carta) {
+    return !partidaTerminada && jugadorActual().validarEvolucion(carta, objetivo) == null;
+}
+
+public boolean puedeUnirEnergia(Pokemon objetivo) {
+    Jugador j = jugadorActual();
+    return !partidaTerminada && !j.isEnergiaUsadaEsteTurno()
+        && j.getEnergiaDisponible() != null && esPokemonPropio(j, objetivo);
+}
+
+public boolean puedeUsarEntrenador(Entrenador entrenador, Pokemon objetivo) {
+    Jugador j = jugadorActual();
+    return !partidaTerminada && entrenador != null && j.getMano().contains(entrenador)
+        && entrenador.puedeActivar(j) && (!entrenador.requiereObjetivoTablero() || esPokemonPropio(j, objetivo));
+}
+
+public boolean puedeRetirar(Pokemon elegido) {
+    return validarRetirada() == null && elegido != null
+        && jugadorActual().getCampo().getBanco().contains(elegido);
+}
+
+public boolean puedeAtacar(Ataque ataque) {
+    Jugador j = jugadorActual();
+    Pokemon activo = j.getCampo().getPokemonActivo();
+    return !partidaTerminada && !esPrimerTurno() && activo != null && !j.isYaAtacoEsteTurno()
+        && j.getCampo().getPokemonActivo().puedeAtacar(ataque)
+        && j.getCampo().getPokemonActivo().getAtaques().contains(ataque);
+}
+
+public boolean puedeTerminarTurno() {
+    return !partidaTerminada && jugadorActual().getCampo().getPokemonActivo() != null;
+}
+
+private boolean esPokemonPropio(Jugador jugador, Pokemon pokemon) {
+    return pokemon != null && (jugador.getCampo().getPokemonActivo() == pokemon
+        || jugador.getCampo().getBanco().contains(pokemon));
+}
+
+public List<EstadoJuego.Accion> obtenerAccionesDisponibles() {
+    List<EstadoJuego.Accion> acciones = new ArrayList<>();
+    if (partidaTerminada) return List.of();
+    Jugador j = jugadorActual();
+    if (j.getMano().stream().anyMatch(c -> puedeBajarBasico(c))) acciones.add(EstadoJuego.Accion.BAJAR_BASICO);
+    if (j.getMano().stream().anyMatch(c -> c instanceof PokemonEvolucion e
+            && (esPokemonPropio(j, j.getCampo().getPokemonActivo())
+                && puedeEvolucionar(j.getCampo().getPokemonActivo(), e)
+                || j.getCampo().getBanco().stream().anyMatch(p -> puedeEvolucionar(p, e)))))
+        acciones.add(EstadoJuego.Accion.EVOLUCIONAR);
+    if (j.getEnergiaDisponible() != null && !j.isEnergiaUsadaEsteTurno()
+            && (j.getCampo().getPokemonActivo() != null || !j.getCampo().getBanco().isEmpty()))
+        acciones.add(EstadoJuego.Accion.UNIR_ENERGIA);
+    if (j.getMano().stream().anyMatch(c -> c instanceof Entrenador e && e.puedeActivar(j)))
+        acciones.add(EstadoJuego.Accion.USAR_ENTRENADOR);
+    if (validarRetirada() == null) acciones.add(EstadoJuego.Accion.RETIRAR);
+    Pokemon activo = j.getCampo().getPokemonActivo();
+    if (activo != null && !esPrimerTurno() && !j.isYaAtacoEsteTurno()
+            && activo.getAtaques().stream().anyMatch(activo::puedeAtacar)) acciones.add(EstadoJuego.Accion.ATACAR);
+    if (puedeTerminarTurno()) acciones.add(EstadoJuego.Accion.TERMINAR_TURNO);
+    return List.copyOf(acciones);
+}
+
+public EstadoJuego obtenerEstadoJuego() {
+    Jugador actual = jugadorActual(), rival = jugadorRival();
+    return new EstadoJuego(turno, actual.getNombre(), actual.isEnergiaUsadaEsteTurno(),
+        actual.isSoporteUsadoEsteTurno(), actual.isYaAtacoEsteTurno(),
+        new EstadoJuego.JugadorVista(actual), new EstadoJuego.JugadorVista(rival),
+        obtenerAccionesDisponibles(), ultimoEvento, partidaTerminada,
+        ganador == null ? null : ganador.getNombre());
 }
 
 public Jugador rendirse() {
