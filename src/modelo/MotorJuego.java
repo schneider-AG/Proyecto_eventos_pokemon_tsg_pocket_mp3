@@ -95,7 +95,9 @@ public boolean iniciarPartida() {
             registrarVictoria(jugadorRival(), CondicionVictoria.MAZO_VACIO);
             return;
         }
-        actual.robarCarta();
+        if(actual.getTurnosJugados() > 1){
+            actual.robarCarta();
+        }
         actual.generarEnergiaTurno(this.turno);
         ultimoEvento = "Turno de " + actual.getNombre() + " iniciado";
     }

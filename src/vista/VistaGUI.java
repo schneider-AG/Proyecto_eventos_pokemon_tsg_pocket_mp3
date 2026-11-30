@@ -35,6 +35,7 @@ import javax.swing.JTextArea;
 import controlador.ControladorJuego;
 import modelo.EstadoJuego;
 import modelo.TipoEnergia;
+
 @SuppressWarnings({"serial", "this-escape"})
 public class VistaGUI extends JFrame implements VistaJuego {
 
@@ -450,25 +451,25 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
 
         jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Cartas_POCKETCG/CartaImagen.png"))); // NOI18N
 
-        panelBanco1.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco1.setBackground(new java.awt.Color(182, 180, 214));
 
 
-        panelBanco2.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco2.setBackground(new java.awt.Color(182, 180, 214));
 
 
-        panelBanco3.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco3.setBackground(new java.awt.Color(182, 180, 214));
 
 
-        panelBanco4.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco4.setBackground(new java.awt.Color(182, 180, 214));
 
 
         manoRival.setBackground(new java.awt.Color(204, 204, 255));
         manoRival.setLayout(null);
 
-        panelActivo.setBackground(new java.awt.Color(204, 255, 255));
+        panelActivo.setBackground(new java.awt.Color(182, 180, 214));
 
 
-        panelBanco5.setBackground(new java.awt.Color(204, 255, 255));
+        panelBanco5.setBackground(new java.awt.Color(182, 180, 214));
 
 
 
@@ -679,6 +680,9 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
 
         if (energiaSeleccionada) {
             registrarEvento("Energía seleccionada. Elige un Pokémon de tu campo.");
+        } else{
+            mostrarMensaje("Selección de energía cancelada.");
+            actualizar();
         }
     }
 };
@@ -689,6 +693,9 @@ private void limpiarBordesMano() {
         }
     }
 }
+    private void limpiarBordeEnergia() {
+        jLabel19.setBorder(null);
+    }
 
 private void limpiarSelecciones() {
     cartaSeleccionada = null;
@@ -806,6 +813,11 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
 
         // 4. PRIMER CLIC: El jugador tocó una carta en su mano (DEBE ir antes de validar esCampoPropio)
         if (panelClickeado != null && panelClickeado.getParent() == panelMano) {
+            if(energiaSeleccionada){
+                energiaSeleccionada = false;
+                limpiarBordeEnergia();
+                mostrarMensaje("Energia deseleccionada");
+            }
             if (cartaClickeada == null) {
                 return;
             }
@@ -857,6 +869,11 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
                 limpiarBordesMano();
                 registrarEvento("Selección cancelada.");
             }
+            if (energiaSeleccionada) {
+                energiaSeleccionada = false;
+                limpiarBordeEnergia();
+                mostrarMensaje("Energía deseleccionada.");
+            }  
             return;
         }
 
