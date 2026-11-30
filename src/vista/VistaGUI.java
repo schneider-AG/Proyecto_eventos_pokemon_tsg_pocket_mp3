@@ -812,7 +812,7 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
                 energiaSeleccionada = false;
                 limpiarBordeEnergia();
                 mostrarMensaje("Energía deseleccionada.");
-            }  
+            }
             return;
         }
 
