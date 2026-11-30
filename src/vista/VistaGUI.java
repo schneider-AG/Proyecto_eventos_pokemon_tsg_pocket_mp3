@@ -35,11 +35,12 @@ import javax.swing.JTextArea;
 import controlador.ControladorJuego;
 import modelo.EstadoJuego;
 import modelo.TipoEnergia;
+@SuppressWarnings({"serial", "this-escape"})
 public class VistaGUI extends JFrame implements VistaJuego {
 
     private static final int CARD_WIDTH = 100;
     private static final int CARD_HEIGHT = 135;
-    
+
     private ControladorJuego controlador;
     private EstadoJuego estado;
     private JPopupMenu popup;
@@ -181,7 +182,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         manoRival.setOpaque(false);
         manoRival.setLayout(new FlowLayout(FlowLayout.CENTER, 12, 2));
         manoRival.setAlignmentX(Component.CENTER_ALIGNMENT);
-        
+
 
         JPanel bancaRival = crearFilaCartas(panelBanco5, panelBanco4);
         JPanel activoRival = crearPilaCarta(jLabel11, panelActivoRival);
@@ -313,7 +314,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         establecerTamano(panelBanco5, anchoCarta, altoCarta);
         ajustarTamanoDorso(jLabel3, anchoCarta, altoCarta);
         ajustarTamanoDorso(jLabel4, anchoCarta, altoCarta);
-        
+
 
         for (Component componente : panelMano.getComponents()) {
             if (componente instanceof PokemonPanel carta) {
@@ -581,7 +582,7 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         );
 
         pack();
-    }// </editor-fold>       
+    }// </editor-fold>
 
     private void actualizarMano() {
         if (estado == null) return;
@@ -610,7 +611,7 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         controlador.iniciarRetirada();
 }
 
-    // Variables declaration - do not modify                     
+    // Variables declaration - do not modify
     private JButton jButton1;
     private JLabel jLabel10;
     private JLabel jLabel11;
@@ -644,13 +645,13 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
     private PanelPopup panelInformacion;
     private JButton btnRendirse;
     private PanelPopup panelVistaPrevia;
-    // End of variables declaration        
+    // End of variables declaration
 
-    
+
     public void registrarEvento(String mensaje) {
         jTextArea1.append(mensaje + "\n");
     }
-    
+
     private void pasarTurno(){
         eligiendoRetirada = false;
         cartaSeleccionada = null;
@@ -935,7 +936,7 @@ private void conectarEventos() {
     manoRival.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 4));
     manoRival.setOpaque(false);
     manoRival.setPreferredSize(new Dimension(800, altoCarta + 8));
-    
+
 
     ImageIcon iconoReverso = null;
     if (imagenDorsoMazo != null) {

@@ -7,6 +7,7 @@ import controlador.ControladorJuego;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
+@SuppressWarnings({"serial", "this-escape"})
 public class PantallaInicio extends javax.swing.JFrame {
     
     ControladorJuego controlador;

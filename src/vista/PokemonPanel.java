@@ -20,6 +20,7 @@ import javax.swing.JPanel;
 
 
 
+@SuppressWarnings({"serial", "this-escape"})
 public class PokemonPanel extends JPanel {
 
     private EstadoJuego.CartaVista cartaVista;

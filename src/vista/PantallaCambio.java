@@ -20,6 +20,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+@SuppressWarnings({"serial", "this-escape"})
 public class PantallaCambio extends JDialog {
 
     private Image imagenFondo;

@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 
 import modelo.EstadoJuego;
 
+@SuppressWarnings({"serial", "this-escape"})
 public class PanelPopup extends javax.swing.JFrame {
     
     private Image imagenFondo;

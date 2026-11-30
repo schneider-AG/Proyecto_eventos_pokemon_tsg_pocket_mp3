@@ -60,7 +60,7 @@ public class Jugador {
         this.puedeAtacarEsteTurno = true;
     }
 
-    
+
     public void iniciarTurno(boolean puedeAtacar, int turnoGlobal) {
         this.puedeAtacarEsteTurno = puedeAtacar;
         this.yaAtacoEsteTurno = false;
@@ -102,7 +102,7 @@ public class Jugador {
         return this.mazo.getCantidadCartas() > 0;
     }
 
-    
+
     public boolean colocarPokemonEnJuego(Carta carta) {
         if (carta == null || !this.mano.contains(carta)) {
             return false;
@@ -126,7 +126,7 @@ public class Jugador {
         return true;
     }
 
-    
+
     public boolean retirarPokemonActivo(Pokemon nuevoActivo) {
         Pokemon activo = this.campo.getPokemonActivo();
         if (activo == null || nuevoActivo == null || yaRetiroEsteTurno) {

@@ -22,6 +22,7 @@ import javax.swing.border.EmptyBorder;
 import controlador.ControladorJuego;
 
 
+@SuppressWarnings({"serial", "this-escape"})
 public class ConfiguracionPartida extends JFrame {
 
     private static final Color FONDO = new Color(241, 245, 249);
