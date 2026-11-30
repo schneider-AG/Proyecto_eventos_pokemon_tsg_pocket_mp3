@@ -21,6 +21,7 @@ public class Jugador {
     private int turnosJugados;
     private int turnoGlobal;
     private boolean turboVelocidadUsadoEsteTurno;
+    private boolean energiaUsadaEsteTurno;
 
 
     public boolean isYaAtacoEsteTurno() {
@@ -59,13 +60,14 @@ public class Jugador {
         this.puedeAtacarEsteTurno = true;
     }
 
-    
+
     public void iniciarTurno(boolean puedeAtacar, int turnoGlobal) {
         this.puedeAtacarEsteTurno = puedeAtacar;
         this.yaAtacoEsteTurno = false;
         this.yaRetiroEsteTurno = false;
         this.soporteUsadoEsteTurno = false;
         this.turboVelocidadUsadoEsteTurno = false;
+        this.energiaUsadaEsteTurno = false;
         this.turnoGlobal = turnoGlobal;
         this.turnosJugados++;
     }
@@ -100,7 +102,7 @@ public class Jugador {
         return this.mazo.getCantidadCartas() > 0;
     }
 
-    
+
     public boolean colocarPokemonEnJuego(Carta carta) {
         if (carta == null || !this.mano.contains(carta)) {
             return false;
@@ -121,6 +123,31 @@ public class Jugador {
         }
         pokemon.setTurnoEntrada(this.turnosJugados);
         this.mano.remove(carta);
+        return true;
+    }
+
+
+    public boolean retirarPokemonActivo(Pokemon nuevoActivo) {
+        Pokemon activo = this.campo.getPokemonActivo();
+        if (activo == null || nuevoActivo == null || yaRetiroEsteTurno) {
+            return false;
+        }
+        if (!this.campo.getBanco().contains(nuevoActivo)) {
+            return false;
+        }
+        int costo = getCostoRetirada();
+        List<TipoEnergia> energias = activo.getEnergias();
+        if (energias.size() < costo) {
+            return false;
+        }
+        for (int i = 0; i < costo; i++) {
+            energias.remove(energias.size() - 1);
+        }
+        this.campo.getBanco().remove(nuevoActivo);
+        this.campo.colocarActivo(nuevoActivo);
+        this.campo.agregarABanco(activo);
+        this.yaRetiroEsteTurno = true;
+        this.turboVelocidadUsadoEsteTurno = false;
         return true;
     }
 
@@ -159,12 +186,18 @@ public class Jugador {
         if (objetivo.estaDerrotado()) {
             ganarPuntoPremio(objetivo.getPuntosPremio());
             oponente.getCampo().retirarActivo();
+            if (!oponente.getCampo().getBanco().isEmpty()) {
+                oponente.promoverDeBanca(oponente.getCampo().getBanco().get(0));
+            }
         }
         return true;
     }
 public void reiniciarEstadoTurno() {
     this.yaRetiroEsteTurno = false;
     this.yaAtacoEsteTurno = false;
+    this.energiaUsadaEsteTurno = false;
+    this.soporteUsadoEsteTurno = false;
+    this.turboVelocidadUsadoEsteTurno = false;
 }
 
     public void desactivarTurboVelocidad() {
@@ -187,6 +220,10 @@ public boolean promoverDeBanca(Pokemon elegido) {
     public boolean puedeJugarSoporte() {
         return !this.soporteUsadoEsteTurno;
     }
+
+    public boolean isEnergiaUsadaEsteTurno() { return energiaUsadaEsteTurno; }
+    public boolean isSoporteUsadoEsteTurno() { return soporteUsadoEsteTurno; }
+    public boolean puedeRetirarEsteTurno() { return !yaRetiroEsteTurno; }
 
     public void registrarSoporte() {
         this.soporteUsadoEsteTurno = true;
@@ -259,14 +296,19 @@ public boolean promoverDeBanca(Pokemon elegido) {
     }
 
     public String adjuntarEnergia(Pokemon objetivo) {
+    if (energiaUsadaEsteTurno) return "Ya uniste energía en este turno.";
     if (getEnergiaDisponible() == null) {
         return "No tienes energía disponible este turno.";
     }
     if (objetivo == null) {
         return "Debes seleccionar un Pokémon en juego.";
     }
+    if (!esPokemonPropio(objetivo)) {
+        return "Solo puedes unir energía a uno de tus Pokémon.";
+    }
     objetivo.adjuntarEnergia(getEnergiaDisponible());
     zonaEnergia.tomarEnergia();
+    energiaUsadaEsteTurno = true;
     return null;
     }
 

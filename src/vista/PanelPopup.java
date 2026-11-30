@@ -6,9 +6,7 @@ import java.awt.Image;
 import javax.swing.ImageIcon;
 import javax.swing.JPanel;
 
-import modelo.Ataque;
-import modelo.Carta;
-import modelo.Pokemon;
+import modelo.EstadoJuego;
 
 @SuppressWarnings({"serial", "this-escape"})
 public class PanelPopup extends javax.swing.JFrame {
@@ -124,14 +122,14 @@ public class PanelPopup extends javax.swing.JFrame {
         pack();
     }// </editor-fold>      
 
-       private void cargarImagenCarta(Carta c) {
-    if (c == null || c.getRutaImagen() == null) {
+    private void cargarImagenCarta(String ruta) {
+    if (ruta == null) {
         setImagen(null);
         return;
     }
 
     // Busca el archivo dentro de src/Media/... igual que en Tablero
-    java.net.URL url = getClass().getResource(c.getRutaImagen());
+    java.net.URL url = getClass().getResource(ruta);
     if (url != null) {
         setImagen(new ImageIcon(url));
     } else {
@@ -155,31 +153,34 @@ public class PanelPopup extends javax.swing.JFrame {
         // TODO add your handling code here:
     }                
     
-    public void cargarSoloImagen(Carta c) {
-        cargarImagenCarta(c);
+    public void cargarSoloImagen(String rutaImagen) {
+        cargarImagenCarta(rutaImagen);
         bttnAtaque1.setVisible(false);
         bttnAtaque2.setVisible(false);
         bttnRetirar.setVisible(false);
     }
 
-    public void cargarPokemon(Pokemon p, int costoRetirada) {
-        cargarImagenCarta(p);
-        // 1. Mostrar ataque 1 (siempre existe)
-        Ataque atk1 = p.getAtaques().get(0);
-        bttnAtaque1.setText(atk1.getNombre() + " (" + atk1.getDanioBase() + ") / Energias requeridas " + atk1.getCostoEnergia());
-
-        // 2. Mostrar ataque 2 solo si el Pokémon tiene un segundo ataque
-        if (p.getAtaques().size() > 1) {
-            Ataque atk2 = p.getAtaques().get(1);
-            bttnAtaque2.setText(atk2.getNombre() + " (" + atk2.getDanioBase() + ") / Energias requeridas " + atk2.getCostoEnergia());
+    public void cargarPokemon(EstadoJuego.PokemonVista pokemon, int costoRetirada) {
+        cargarImagenCarta(pokemon.getRutaImagen());
+        java.util.List<EstadoJuego.AtaqueVista> ataques = pokemon.getAtaques();
+        if (ataques.isEmpty()) {
+            bttnAtaque1.setVisible(false);
+        } else {
+            EstadoJuego.AtaqueVista primero = ataques.get(0);
+            bttnAtaque1.setText(primero.getNombre() + " (" + primero.getDanio()
+                + ") / Energías requeridas " + primero.getCostoEnergia());
+            bttnAtaque1.setVisible(true);
+        }
+        if (ataques.size() > 1) {
+            EstadoJuego.AtaqueVista segundo = ataques.get(1);
+            bttnAtaque2.setText(segundo.getNombre() + " (" + segundo.getDanio()
+                + ") / Energías requeridas " + segundo.getCostoEnergia());
             bttnAtaque2.setVisible(true);
         } else {
             bttnAtaque2.setVisible(false);
         }
-
-        // 3. Mostrar coste de retirada
         bttnRetirar.setText("Retirar (Costo " + costoRetirada + ")");
-        bttnRetirar.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        bttnRetirar.setVisible(true);
     }
 
     public javax.swing.JButton getBttnRetirar() {
