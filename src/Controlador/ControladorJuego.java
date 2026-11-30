@@ -1,8 +1,9 @@
-package Controlador;
+package controlador;
 
 import modelo.Carta;
 import modelo.CatalogoCartas;
 import modelo.Entrenador;
+import modelo.EstadoJuego;
 import modelo.Jugador;
 import modelo.Mazo;
 import modelo.MotorJuego;
@@ -12,28 +13,20 @@ import vista.VistaJuego;
 
 public class ControladorJuego{
 
-    private VistaJuego vista;
+    private final VistaJuego vista;
     private MotorJuego juego;
+    private boolean finAnunciado;
 
     public ControladorJuego(VistaJuego vista) {
+        if (vista == null) throw new IllegalArgumentException("La vista no puede ser null.");
         this.vista = vista;
     }
 
-    public void actualizarVista(){ 
-
-        Jugador actual = juego.jugadorActual();
-        Jugador rival = juego.jugadorRival();
-
-        vista.mostrarTurno(juego.getTurno(), actual.getNombre());
-        vista.mostrarNombres(actual.getNombre(), rival.getNombre());
-        vista.mostrarCampo(actual.getCampo().getPokemonActivo(), actual.getCampo().getBanco(),
-                        rival.getCampo().getPokemonActivo(), rival.getCampo().getBanco());
-        vista.mostrarCostoRetirada(actual.getCostoRetirada());
-        vista.mostrarMano(actual.getMano(), rival.getMano().size());
-        vista.mostrarEnergia(actual.getEnergiaDisponible());
-        vista.mostrarMarcador(actual.getPuntosPremio(), rival.getPuntosPremio(),
-                            actual.getMazo().getCantidadCartas(), rival.getMazo().getCantidadCartas());
-
+    public void actualizarVista(){
+        if (juego == null) return;
+        EstadoJuego estado = juego.obtenerEstadoJuego();
+        vista.mostrarEstado(estado);
+        anunciarFinSiCorresponde(estado);
     }
 
     public void inicializacion(){
@@ -41,38 +34,43 @@ public class ControladorJuego{
     }
 
     public void iniciarPartida(String nombre1, int mazoParametro1, String nombre2, int mazoParametro2) {
+        finAnunciado = false;
         CatalogoCartas catalogo = new CatalogoCartas();
         Mazo mazo1 = catalogo.crearMazoPredefinido(mazoParametro1);
         Mazo mazo2 = catalogo.crearMazoPredefinido(mazoParametro2);
         Jugador j1 = new Jugador(nombre1, mazo1, new ZonaEnergia(mazo1.getTiposEnergia()));
         Jugador j2 = new Jugador(nombre2, mazo2, new ZonaEnergia(mazo2.getTiposEnergia()));
         juego = new MotorJuego(j1, j2);
-        juego.iniciarPartida();
+        if (!juego.iniciarPartida()) {
+            vista.mostrarError("No se pudo iniciar la partida.");
+            return;
+        }
         actualizarVista();
     }
 
     public void pasarTurno() {
+        if (!accionesDisponibles()) return;
         String error = juego.pasarTurno();
         if (error != null) {
             vista.mostrarError(error);
             return;
         }
-        if (terminarPartida()) {
-            return;
-        }
         actualizarVista();
+        if (juego.isPartidaTerminada()) return;
         vista.mostrarCambioTurno(juego.jugadorActual().getNombre());
         revisarReemplazo();
      }
      
     public void rendirse() {
+        if (!accionesDisponibles()) return;
         vista.mostrarMensaje(juego.jugadorActual().getNombre() + " se rindió, gana: " + juego.jugadorRival().getNombre());
         juego.rendirse();
-        terminarPartida();
+        actualizarVista();
     }
 
     // Acciones con cartas
     public void jugarCartaEnCampo(Carta carta, boolean enPuestoActivo, Pokemon objetivo) { 
+        if (!accionesDisponibles()) return;
         String error = juego.jugarCartaEnCampo(carta, enPuestoActivo, objetivo);
         if (error!= null){
             vista.mostrarError(error);
@@ -83,6 +81,7 @@ public class ControladorJuego{
     }
 
     public void jugarEntrenador(Entrenador entrenador, Pokemon objetivo) {
+        if (!accionesDisponibles()) return;
         String error = juego.jugarEntrenador(entrenador, objetivo);
 
         if (error != null) {
@@ -105,6 +104,7 @@ public class ControladorJuego{
     }
 
     public void adjuntarEnergia(Pokemon objetivo) {
+        if (!accionesDisponibles()) return;
         String error = juego.adjuntarEnergia(objetivo);
         if (error != null) {
             vista.mostrarError(error);
@@ -115,19 +115,19 @@ public class ControladorJuego{
      }
 
     public void atacar(int indiceAtaque) {
+        if (!accionesDisponibles()) return;
         String error = juego.atacar(indiceAtaque);
         if (error != null) {
             vista.mostrarError(error);
             return;
         }
         vista.mostrarMensaje(juego.jugadorActual().getNombre() + " atacó.");
-        if (terminarPartida()) {
-            return;
-        }
-        pasarTurno();
+        actualizarVista();
+        if (!juego.isPartidaTerminada()) pasarTurno();
     }
 
     public void iniciarRetirada() {
+        if (!accionesDisponibles()) return;
         String error = juego.validarRetirada();
         if (error != null) {
             vista.mostrarError(error);
@@ -138,6 +138,7 @@ public class ControladorJuego{
 
 
     public void retirar(Pokemon nuevoActivo) { 
+        if (!accionesDisponibles()) return;
         String error = juego.retirar(nuevoActivo);
         if (error != null) { 
             vista.mostrarError(error); 
@@ -154,6 +155,7 @@ public class ControladorJuego{
     }
 
     public void elegirReemplazo(Pokemon elegido) { 
+        if (!accionesDisponibles()) return;
         String error = juego.elegirReemplazo(elegido);
         if (error != null) {
             vista.mostrarError(error);
@@ -164,21 +166,34 @@ public class ControladorJuego{
     }
 
     public boolean terminarPartida(){
-        juego.obtenerGanador();   
-        if (!juego.isPartidaTerminada()) {
+        if (juego == null) return false;
+        return anunciarFinSiCorresponde(juego.obtenerEstadoJuego());
+    }
+
+    private boolean accionesDisponibles() {
+        if (juego == null) {
+            vista.mostrarError("La partida todavía no ha comenzado.");
             return false;
         }
-        vista.anunciarGanador(juego.getGanador().getNombre(),
-                            juego.getCondicionVictoria().getDescripcion());
+        EstadoJuego estado = juego.obtenerEstadoJuego();
+        if (estado.isJuegoTerminado()) {
+            anunciarFinSiCorresponde(estado);
+            return false;
+        }
         return true;
     }
 
-    public MotorJuego getMotor(){
-        return juego;
+    private boolean anunciarFinSiCorresponde(EstadoJuego estado) {
+        if (!estado.isJuegoTerminado()) return false;
+        if (!finAnunciado && estado.getGanador() != null) {
+            vista.anunciarGanador(estado.getGanador(), estado.getMotivoFin());
+            finAnunciado = true;
+        }
+        return true;
     }
 
     public int getTurno(){
-        return juego.getTurno();
+        return juego == null ? 0 : juego.obtenerEstadoJuego().getTurno();
     }
 
 }
