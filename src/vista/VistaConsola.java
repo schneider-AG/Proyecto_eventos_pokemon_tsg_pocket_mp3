@@ -1,6 +1,6 @@
 package vista;
 
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 import modelo.EstadoJuego;
 
 /** Vista de consola que consume únicamente el snapshot inmutable de partida. */

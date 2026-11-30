@@ -32,7 +32,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 import modelo.EstadoJuego;
 import modelo.TipoEnergia;
 public class VistaGUI extends JFrame implements VistaJuego {

@@ -1,6 +1,6 @@
 package vista;
 
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 import modelo.EstadoJuego;
 
 /** Contrato entre el controlador y una vista sin exponer entidades mutables. */

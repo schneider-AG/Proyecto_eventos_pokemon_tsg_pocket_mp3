@@ -446,6 +446,7 @@ public List<EstadoJuego.Accion> obtenerAccionesDisponibles() {
 }
 
 public EstadoJuego obtenerEstadoJuego() {
+    obtenerGanador();
     Jugador actual = jugadorActual(), rival = jugadorRival();
     return new EstadoJuego(turno, actual.getNombre(), actual.isEnergiaUsadaEsteTurno(),
         actual.isSoporteUsadoEsteTurno(), actual.isYaAtacoEsteTurno(),
