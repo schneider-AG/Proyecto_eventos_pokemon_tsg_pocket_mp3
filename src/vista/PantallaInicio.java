@@ -2,13 +2,19 @@ package vista;
 
 import javax.swing.JPanel;
 
+import Controlador.ControladorJuego;
+
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
 public class PantallaInicio extends javax.swing.JFrame {
     
+    ControladorJuego controlador;
+    VistaGUI vista;
 
-    public PantallaInicio() {
+    public PantallaInicio(ControladorJuego controlador, VistaGUI vista) {
+        this.controlador = controlador;
+        this.vista = vista;
         initComponents();
         configurarEventos();
     }
@@ -73,7 +79,7 @@ public class PantallaInicio extends javax.swing.JFrame {
     // End of variables declaration                
 
     private void continuar() {
-        new ConfiguracionPartida().setVisible(true);
+        new ConfiguracionPartida(controlador, vista).setVisible(true);
         dispose();
 }
 }

@@ -1,9 +1,9 @@
-
 package modelo;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class MotorGrafico {
+public class MotorJuego {
 
     private Jugador jugador1;
     private Jugador jugador2;
@@ -16,7 +16,7 @@ public class MotorGrafico {
     private CondicionVictoria condicionVictoria = null;
 
 
-    public MotorGrafico(
+    public MotorJuego(
         Jugador jugador1,
         Jugador jugador2
     ) {
@@ -66,23 +66,17 @@ public boolean iniciarPartida() {
             cambiarTurno();
         }
 
-        anunciarGanador();
     }
 
     public String pasarTurno(){
-        cambiarTurno();
+        if(partidaTerminada){
+            return "La partida ya terminó.";
+        }
         if (jugadorActual().getCampo().getPokemonActivo() == null) {
-            return "Debes tener un Pokémon Activo antes de pasar el turno.";
+        return "Debes tener un Pokémon Activo antes de pasar el turno.";
         }
-
-        if (verificarGanador()) {
-            return "FIN_PARTIDA";
-        }
-
+        cambiarTurno();
         prepararTurno();
-        if (verificarGanador()) {
-            return "FIN_PARTIDA";
-        }
         return null;
     }
 
@@ -134,72 +128,74 @@ public String jugarEntrenador(Entrenador entrenador, Pokemon objetivo) {
         return false;
         }
 
-    public boolean retirarActivo(Pokemon nuevoActivo){
-        return jugadorActual().retirarPokemonActivo(nuevoActivo);
+
+    public String validarRetirada() {
+        return jugadorActual().validarRetirada();
     }
 
-    // 1. Validar antes de pedirle el clic al usuario (cumple RF9 de explicar acciones inválidas)
-public String validarRetirada() {
-    if (jugadorActual().isYaRetiroEsteTurno()) {
-        return "Ya retiraste un Pokémon en este turno.";
-    }
-    Pokemon activo = jugadorActual().getCampo().getPokemonActivo();
-    if (activo == null) {
-        return "No tienes un Pokémon activo.";
-    }
-    if (jugadorActual().getCampo().getBanco().isEmpty()) {
-        return "No tienes Pokémon en la banca para realizar el cambio.";
-    }
-    int costo = jugadorActual().getCostoRetirada();
-    if (activo.getEnergias().size() < costo) {
-        return activo.getNombre() + " necesita " + costo + " energía(s) para retirarse.";
-    }
-    return null; // null = cumple todas las condiciones
-}
+    public String retirar(Pokemon elegidoBanca) {
+        CampoDeBatalla campoAux = jugadorActual().getCampo() ;
+        String error = validarRetirada();
+        if (error != null) {
+            return error;
+        }
+        if (elegidoBanca == null || !campoAux.getBanco().contains(elegidoBanca)) {
+            return "Debes elegir un Pokémon válido de tu banca.";
+        }
 
-// 2. Descartar energías e intercambiar Activo <-> Banca en el modelo
-public String retirar(Pokemon elegidoBanca) {
-    CampoDeBatalla campoAux = jugadorActual().getCampo() ;
-    String error = validarRetirada();
-    if (error != null) {
-        return error;
+        Pokemon activoAnterior = campoAux.getPokemonActivo();
+        int costo = jugadorActual().getCostoRetirada();
+
+        // Descartar la cantidad de energías del costo de retirada
+        for (int i = 0; i < costo; i++) {
+            activoAnterior.getEnergias().remove(0);
+        }
+
+        // Intercambiar posiciones en Campo (el activo pasa a la banca conservando daño y energías restantes)
+        campoAux.getBanco().remove(elegidoBanca);
+        campoAux.getBanco().add(activoAnterior);
+        campoAux.colocarActivo(elegidoBanca); // Usa tu setter de activo en Campo
+
+        jugadorActual().setYaRetiroEsteTurno(true);
+        jugadorActual().desactivarTurboVelocidad();
+        return null;
     }
-    if (elegidoBanca == null || !campoAux.getBanco().contains(elegidoBanca)) {
-        return "Debes elegir un Pokémon válido de tu banca.";
-    }
-
-    Pokemon activoAnterior = campoAux.getPokemonActivo();
-    int costo = jugadorActual().getCostoRetirada();
-
-    // Descartar la cantidad de energías del costo de retirada
-    for (int i = 0; i < costo; i++) {
-        activoAnterior.getEnergias().remove(0);
-    }
-
-    // Intercambiar posiciones en Campo (el activo pasa a la banca conservando daño y energías restantes)
-    campoAux.getBanco().remove(elegidoBanca);
-    campoAux.getBanco().add(activoAnterior);
-    campoAux.colocarActivo(elegidoBanca); // Usa tu setter de activo en Campo
-
-    jugadorActual().setYaRetiroEsteTurno(true);
-    jugadorActual().desactivarTurboVelocidad();
-    return null;
-}
 
     public String atacar(int indiceAtaque){
-        List<Ataque> ataques = jugadorActual().getCampo().getPokemonActivo().getAtaques();
-        boolean resultado = jugadorActual().atacar(ataques.get(indiceAtaque), jugadorRival());
-        if(turno <= 1){
-            return "No se puede atacar en el primer turno.";
-        }
-        if (!resultado) {
-            return "No fue posible atacar (revisa tus energías).";
-        }
 
-        if (verificarGanador()) {
-            return "FIN_PARTIDA";
-        }
-        return null;
+    if (partidaTerminada){
+        return "La partida ya terminó.";
+    }
+    if (turno <= 1){
+        return "No se puede atacar en el primer turno.";
+    }
+
+    Jugador actual = jugadorActual();
+    Pokemon activo = actual.getCampo().getPokemonActivo();
+
+    if (activo == null){
+        return "No tienes un Pokémon activo.";
+    }
+    if (indiceAtaque < 0 || indiceAtaque >= activo.getAtaques().size()) {
+        return "Ataque inválido.";
+    }
+    if (actual.yaAtacoEsteTurno()){
+        return "Ya atacaste en este turno.";
+    }
+
+    Ataque ataque = activo.getAtaques().get(indiceAtaque);
+
+    if (!activo.puedeAtacar(ataque)) {
+        return "No tienes energías suficientes para " + ataque.getNombre() + ".";
+    }
+    if (jugadorRival().getCampo().getPokemonActivo() == null) {
+        return "El rival no tiene Pokémon activo.";
+    }
+
+    actual.atacar(ataque, jugadorRival());
+
+    return null;
+
     }
     
 
@@ -211,25 +207,18 @@ public Jugador obtenerGanador() {
         registrarVictoria(jugador1, CondicionVictoria.PUNTOS_DE_PREMIO);
     } else if (jugador2.gano()) {
         registrarVictoria(jugador2, CondicionVictoria.PUNTOS_DE_PREMIO);
-    } else if (!jugador1.tienePokemonEnJuego()) {
+    } else if(turno > 2){
+        if(!jugador1.tienePokemonEnJuego()) {
         registrarVictoria(jugador2, CondicionVictoria.SIN_POKEMON);
-    } else if (!jugador2.tienePokemonEnJuego()) {
+        } else if (!jugador2.tienePokemonEnJuego()) {
         registrarVictoria(jugador1, CondicionVictoria.SIN_POKEMON);
+        }
     }
     return ganador;
 }
 
-public boolean verificarGanador() {
-    return obtenerGanador() != null;
-}
-
-    public String anunciarGanador() {
-        Jugador ganadorActual = obtenerGanador();
-        if (ganadorActual == null || condicionVictoria == null) {
-            return "La partida continúa.";
-        }
-        return "¡" + ganadorActual.getNombre() + " es el campeón del duelo!\n"
-            + "Condición de victoria: " + condicionVictoria.getDescripcion() + ".";
+    public boolean verificarGanador() {
+        return obtenerGanador() != null;
     }
 
     private void registrarVictoria(Jugador ganador, CondicionVictoria condicion) {
@@ -254,6 +243,21 @@ public String seleccionarCartaMano(Carta carta) {
     // Si es Evolución, permite seleccionarla para elegir el Pokémon objetivo en el segundo clic
     return null;
 }
+
+    public boolean debeReemplazarActivo() {
+        return jugadorActual().getCampo().getPokemonActivo() == null
+            && !jugadorActual().getCampo().getBanco().isEmpty();
+    }
+
+    public String elegirReemplazo(Pokemon elegido) {
+        if (!debeReemplazarActivo()) {
+            return "No necesitas reemplazar tu Pokémon activo.";
+        }
+        if (!jugadorActual().promoverDeBanca(elegido)) {
+            return "Debes elegir un Pokémon de tu banca.";
+        }
+        return null;
+    }
 
 public String jugarCartaEnCampo(Carta carta, boolean esPuestoActivo, Pokemon objetivo) {
         Jugador actual = jugadorActual();
