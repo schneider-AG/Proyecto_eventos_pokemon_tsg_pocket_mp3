@@ -36,17 +36,20 @@ public String Activar(Jugador jugador, Pokemon objetivo) {
             return "Debes hacer clic sobre uno de tus propios Pokémon (Activo o Banca).";
         }
 
-    if (objetivo != null &&
-        objetivo.getTipo() == TipoEnergia.AGUA) {
+    if(objetivo == null){
+        return "Debes elegir un Pokémon.";
+    }
+
+    if (objetivo.getTipo() == TipoEnergia.AGUA) {
 
         objetivo.adjuntarEnergia(TipoEnergia.AGUA);
         objetivo.adjuntarEnergia(TipoEnergia.AGUA);
         objetivo.adjuntarEnergia(TipoEnergia.AGUA);
         jugador.registrarSoporte();
-
         return null;
-        } else{
-            return objetivo.getNombre() + " no es de tipo agua";
+
+    } else {
+        return objetivo.getNombre() + " no es de tipo agua";
         }  
     }
 }

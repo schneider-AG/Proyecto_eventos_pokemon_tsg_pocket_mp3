@@ -3,7 +3,7 @@ package modelo;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MotorGrafico {
+public class MotorJuego {
 
     private Jugador jugador1;
     private Jugador jugador2;
@@ -17,7 +17,7 @@ public class MotorGrafico {
     private String ultimoEvento = "Partida iniciada";
 
 
-    public MotorGrafico(
+    public MotorJuego(
         Jugador jugador1,
         Jugador jugador2
     ) {
@@ -162,6 +162,17 @@ public String jugarEntrenador(Entrenador entrenador, Pokemon objetivo) {
         boolean promovido = jugadorActual().promoverDeBanca(banca.get(indiceBanca));
         if (promovido) ultimoEvento = "Pokémon promovido desde la banca";
         return promovido;
+    }
+
+    public boolean debeReemplazarActivo() {
+        return jugadorActual().getCampo().getPokemonActivo() == null
+            && !jugadorActual().getCampo().getBanco().isEmpty();
+    }
+
+    public String elegirReemplazo(int indiceBanca) {
+        if (!debeReemplazarActivo()) return "No necesitas reemplazar tu Pokémon activo.";
+        if (!promoverDeBanca(indiceBanca)) return "Debes elegir un Pokémon de tu banca.";
+        return null;
     }
 
     public String retirarDeBanca(int indiceBanca) {

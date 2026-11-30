@@ -313,7 +313,7 @@ public boolean promoverDeBanca(Pokemon elegido) {
     }
 
     public void generarEnergiaTurno(int turno) {
-        if(turno > 1){
+        if(turnosJugados > 1){
         zonaEnergia.generarEnergia();
         }
     }
@@ -354,6 +354,24 @@ public boolean promoverDeBanca(Pokemon elegido) {
     public boolean yaAtacoEsteTurno() {
         return this.yaAtacoEsteTurno;
     }
+
+    public String validarRetirada() {
+        if (isYaRetiroEsteTurno()) {
+            return "Ya retiraste un Pokémon en este turno.";
+    }
+    Pokemon activo = getCampo().getPokemonActivo();
+    if (activo == null) {
+        return "No tienes un Pokémon activo.";
+    }
+    if (getCampo().getBanco().isEmpty()) {
+        return "No tienes Pokémon en la banca para realizar el cambio.";
+    }
+    int costo = getCostoRetirada();
+    if (activo.getEnergias().size() < costo) {
+        return activo.getNombre() + " necesita " + costo + " energía(s) para retirarse.";
+    }
+    return null;
+}
 
     public String motivoNoEvolucion(Pokemon objetivo, Carta carta) {
 

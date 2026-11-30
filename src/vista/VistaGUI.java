@@ -32,16 +32,16 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
-
+import Controlador.ControladorJuego;
 import modelo.EstadoJuego;
-import modelo.MotorGrafico;
 import modelo.TipoEnergia;
-public class Tablero extends javax.swing.JFrame {
+public class VistaGUI extends JFrame implements VistaJuego {
 
     private static final int CARD_WIDTH = 100;
     private static final int CARD_HEIGHT = 135;
     
-    private MotorGrafico motorGrafico;
+    private ControladorJuego controlador;
+    private EstadoJuego estado;
     private JPopupMenu popup;
     private PokemonPanel panelActivoRival;
     private JPanel panelCentroTablero;
@@ -51,28 +51,39 @@ public class Tablero extends javax.swing.JFrame {
     private double escalaCartas = 1.0;
     private boolean energiaSeleccionada = false;
     private EstadoJuego.CartaVista cartaSeleccionada = null;
-    private boolean esperandoReemplazoBanca = false;
-    private boolean esperandoRetiradaBanca = false;
+    private boolean eligiendoReemplazo = false;
+    private boolean eligiendoRetirada = false;
     private EstadoJuego.CartaVista entrenadorPendiente = null;
 
     /**
      * Creates new form Tablero
      */
-    public Tablero(MotorGrafico motor) {
-    this.motorGrafico = motor;
-    initComponents();
-    armarInterfaz();
-    getContentPane().setLayout(new BorderLayout());
-    getContentPane().add(panelFondo, BorderLayout.CENTER);
-    setExtendedState(JFrame.MAXIMIZED_BOTH);
+    public VistaGUI() {
+        initComponents();
+        armarInterfaz();
+        getContentPane().setLayout(new BorderLayout());
+        getContentPane().add(panelFondo, BorderLayout.CENTER);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        conectarEventos();
+    }
 
-    motorGrafico.iniciarPartida();
-    conectarEventos();             // Activa los clics en el tablero y energías
-    actualizar();                  // Dibuja la mano, energía y tablero por primera vez
-    actualizarMano();
-    
-    registrarEvento("¡Comienza la partida! Turno de: " + motorGrafico.obtenerEstadoJuego().getJugadorActivo());
-}
+    @Override public void iniciar(ControladorJuego controlador) {
+        this.controlador = controlador;
+        new PantallaInicio(controlador, this).setVisible(true);
+    }
+
+    public void mostrar() { setVisible(true); }
+
+    private void reiniciarVista() {
+        estado = null;
+        cartaSeleccionada = null;
+        entrenadorPendiente = null;
+        energiaSeleccionada = false;
+        eligiendoRetirada = false;
+        eligiendoReemplazo = false;
+        jTextArea1.setText("");
+        popup.setVisible(false);
+    }
 
     private void armarInterfaz() {
         panelActivoRival = new PokemonPanel(false);
@@ -340,8 +351,7 @@ public class Tablero extends javax.swing.JFrame {
     }
 
     public void rendirse(){
-    EstadoJuego estado = motorGrafico.obtenerEstadoJuego();
-    String nombreActual = estado.getJugadorActivo();
+    String nombreActual = estado == null ? "Jugador" : estado.getJugadorActivo();
     int opcion = JOptionPane.showConfirmDialog(
             this,
             nombreActual + ", ¿seguro que deseas rendirte?",
@@ -350,30 +360,9 @@ public class Tablero extends javax.swing.JFrame {
             JOptionPane.WARNING_MESSAGE
     );
     if (opcion == JOptionPane.YES_OPTION) {
-        motorGrafico.rendirse();
-        registrarEvento(nombreActual + " se rindió. ¡Gana "
-            + motorGrafico.obtenerEstadoJuego().getGanador() + "!");
-        mostrarFinPartida();
+        controlador.rendirse();
     }
 }
-
-    private void mostrarFinPartida() {
-        int opcion = JOptionPane.showOptionDialog(
-            this,
-            motorGrafico.anunciarGanador(),
-            "Fin de la partida",
-            JOptionPane.DEFAULT_OPTION,
-            JOptionPane.INFORMATION_MESSAGE,
-            null,
-            new Object[] {"Jugar otra partida", "Salir"},
-            "Jugar otra partida"
-        );
-
-        if (opcion == 0) {
-            new PantallaInicio().setVisible(true);
-        }
-        dispose();
-    }
 
 private final MouseAdapter mostrarCarta = new MouseAdapter() {
     @Override
@@ -543,11 +532,11 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
 
 
 
-        jLabel17.setText("Rival: " + motorGrafico.obtenerEstadoJuego().getOponente().getNombre());
+        jLabel17.setText("Rival");
         jLabel17.setOpaque(true);
 
 
-        jLabel18.setText("Mi nombre: " + motorGrafico.obtenerEstadoJuego().getJugador().getNombre());
+        jLabel18.setText("Mi nombre");
         jLabel18.setOpaque(true);
 
 
@@ -555,8 +544,7 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
         jLabel19.setOpaque(true);
 
 
-        EstadoJuego estado = motorGrafico.obtenerEstadoJuego();
-        jLabel20.setText("Turno " + estado.getNumeroTurno() + " - " + estado.getJugadorActivo());
+        jLabel20.setText("Turno");
         jLabel20.setOpaque(true);
 
 
@@ -596,7 +584,8 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
     }// </editor-fold>       
 
     private void actualizarMano() {
-        EstadoJuego.JugadorVista jugador = motorGrafico.obtenerEstadoJuego().getJugador();
+        if (estado == null) return;
+        EstadoJuego.JugadorVista jugador = estado.getJugador();
 
         panelMano.removeAll();                            // 1. borra lo anterior
         for (EstadoJuego.CartaVista carta : jugador.getMano()) {
@@ -612,43 +601,13 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
     }
 
     private void ejecutarAtaque(int indice) {
-    popup.setVisible(false);
-
-    String nombreAtacante = motorGrafico.obtenerEstadoJuego().getJugadorActivo();
-    String error = motorGrafico.atacar(indice);
-    if ("FIN_PARTIDA".equals(error)) {
-        actualizar();
-        mostrarFinPartida();
-        return;
-    }
-    if (error != null) {
-        JOptionPane.showMessageDialog(this, error);
-        return;
-    }
-
-    registrarEvento(nombreAtacante + " atacó.");
-    actualizar();
-
-    actualizarMano();
-    actualizarManoRival();
-    // El motor cierra el turno automáticamente después de un ataque válido.
+        popup.setVisible(false);
+        controlador.atacar(indice);
 }
 
     private void iniciarRetirada() {
         popup.setVisible(false);
-
-    String error = motorGrafico.validarRetirada();
-    if (error != null) {
-        JOptionPane.showMessageDialog(this, error);
-        return;
-    }
-
-    esperandoRetiradaBanca = true;
-    panelBanco1.setBorder(BorderFactory.createLineBorder(Color.CYAN, 3));
-    panelBanco3.setBorder(BorderFactory.createLineBorder(Color.CYAN, 3));
-
-    registrarEvento("Selecciona un Pokémon de tu banca para completar la retirada.");
-    JOptionPane.showMessageDialog(this, "Haz clic sobre el Pokémon de tu banca que pasará al puesto Activo.");
+        controlador.iniciarRetirada();
 }
 
     // Variables declaration - do not modify                     
@@ -693,60 +652,22 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
     }
     
     private void pasarTurno(){
-        esperandoRetiradaBanca = false;
-
-        // 2. Limpiar cualquier carta o energía que haya quedado seleccionada a medias
+        eligiendoRetirada = false;
         cartaSeleccionada = null;
-        // energiaSeleccionada = false; // Descomenta si ya tienes esta variable
-
-        // 3. Ejecutar el cambio en el motor
-        String resultadoTurno = motorGrafico.pasarTurno();
-        if ("FIN_PARTIDA".equals(resultadoTurno)) {
-            mostrarFinPartida();
-            return;
-        }
-        if (resultadoTurno != null) {
-            JOptionPane.showMessageDialog(this, resultadoTurno);
-            return;
-        }
-
-
-
-        actualizar();
-        actualizarMano();
-        actualizarManoRival();
+        energiaSeleccionada = false;
+        popup.setVisible(false);
         limpiarBordesMano();
-
-        PantallaCambio pantalla = new PantallaCambio(
-            null,
-            motorGrafico.obtenerEstadoJuego().getJugadorActivo(),
-            "/Cartas_POCKETCG/PantallaCambioTurno.jpeg" // Ajusta a la ruta real de tu imagen
-        );
-        pantalla.setVisible(true);
-
-        registrarEvento("Turno " + motorGrafico.obtenerEstadoJuego().getNumeroTurno() + " - Juega: "
-            + motorGrafico.obtenerEstadoJuego().getJugadorActivo());
-
-        if (esperandoReemplazoBanca) {
-        panelBanco1.setBorder(BorderFactory.createLineBorder(Color.ORANGE, 3));
-        panelBanco3.setBorder(BorderFactory.createLineBorder(Color.ORANGE, 3));
-        registrarEvento(motorGrafico.obtenerEstadoJuego().getJugadorActivo() + ", tu Pokémon activo fue derrotado. Haz clic en uno de tu banca.");
-
-        JOptionPane.showMessageDialog(
-            this,
-            motorGrafico.obtenerEstadoJuego().getJugadorActivo() + ", tu Pokémon activo fue derrotado.\nHaz clic sobre el Pokémon de tu banca que pasará al puesto Activo.");
-
-    }
+        controlador.pasarTurno();
 }
 
     private final MouseAdapter clicEnergia = new MouseAdapter() {
     @Override
     public void mousePressed(MouseEvent e) {
-        if (esperandoReemplazoBanca) {
+        if (eligiendoReemplazo) {
             registrarEvento("Primero debes elegir un Pokémon de tu banca para el puesto Activo.");
             return;
         }
-        if (motorGrafico.obtenerEstadoJuego().getJugador().getEnergiaDisponible() == null) {
+        if (estado == null || estado.getJugador().getEnergiaDisponible() == null) {
             registrarEvento("No tienes energía disponible este turno.");
             return;
         }
@@ -766,6 +687,18 @@ private void limpiarBordesMano() {
             pp.setBorder(null);
         }
     }
+}
+
+private void limpiarSelecciones() {
+    cartaSeleccionada = null;
+    entrenadorPendiente = null;
+    energiaSeleccionada = false;
+    eligiendoRetirada = false;
+    eligiendoReemplazo = false;
+    popup.setVisible(false);
+    panelBanco1.setBorder(null);
+    panelBanco3.setBorder(null);
+    limpiarBordesMano();
 }
 
 private final MouseAdapter clickTablero = new MouseAdapter() {
@@ -791,11 +724,11 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
         }
 
         // 1. Reemplazo obligatorio tras KO
-        if (esperandoReemplazoBanca) {
+        if (eligiendoReemplazo) {
             entrenadorPendiente = null;
             if ((panelClickeado == panelBanco1 || panelClickeado == panelBanco3) && objetivo != null) {
-                if (motorGrafico.promoverDeBanca(indiceBanca(panelClickeado))) {
-                    esperandoReemplazoBanca = false;
+                if (controlador.elegirReemplazo(indiceBanca(panelClickeado))) {
+                    eligiendoReemplazo = false;
                     cartaSeleccionada = null;
                     limpiarBordesMano();
 
@@ -807,8 +740,8 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
                     actualizarMano();
                 }
             } else {
-                JOptionPane.showMessageDialog(
-                    Tablero.this,
+                    JOptionPane.showMessageDialog(
+                    VistaGUI.this,
                     "Debes hacer clic sobre un Pokémon de tu banca (no de tu mano ni del rival)."
                 );
             }
@@ -816,22 +749,20 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
         }
 
         // 2. Selección de banca para retirada
-        if (esperandoRetiradaBanca) {
+        if (eligiendoRetirada) {
             entrenadorPendiente = null;
             if ((panelClickeado == panelBanco1 || panelClickeado == panelBanco3) && objetivo != null) {
-                String error = motorGrafico.retirarDeBanca(indiceBanca(panelClickeado));
-                esperandoRetiradaBanca = false;
+                boolean retirado = controlador.retirar(indiceBanca(panelClickeado));
+                eligiendoRetirada = false;
                 panelBanco1.setBorder(null);
                 panelBanco3.setBorder(null);
 
-                if (error != null) {
-                    JOptionPane.showMessageDialog(Tablero.this, error);
-                } else {
+                if (retirado) {
                     registrarEvento(objetivo.getNombre() + " entra al puesto Activo por retirada.");
                     actualizar();
                 }
             } else {
-                esperandoRetiradaBanca = false;
+                eligiendoRetirada = false;
                 panelBanco1.setBorder(null);
                 panelBanco3.setBorder(null);
                 registrarEvento("Retirada cancelada.");
@@ -845,15 +776,7 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
                 // Sin objetivo (Investigación del Profesor, Poké Ball, Turbo Velocidad):
                 // Solo se activa si hiciste clic en el FONDO (panelClickeado == null)
                 if (panelClickeado == null) {
-                    String error = motorGrafico.jugarEntrenador(
-                        entrenadorPendiente.getIndiceMano(), false, false, -1);
-                    if (error != null) {
-                        JOptionPane.showMessageDialog(Tablero.this, error);
-                    } else {
-                        registrarEvento(motorGrafico.obtenerEstadoJuego().getJugadorActivo() + " jugó " + entrenadorPendiente.getNombre() + ".");
-                        actualizar();
-                        actualizarMano();
-                    }
+                    controlador.jugarEntrenador(entrenadorPendiente.getIndiceMano(), false, false, -1);
                 } else {
                     // Si tocaste la misma carta, otra carta o cualquier PokemonPanel, se deselecciona
                     registrarEvento("Uso de " + entrenadorPendiente.getNombre() + " cancelado.");
@@ -867,15 +790,8 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
 
                 if (esObjetivoValido) {
                     boolean objetivoActivo = panelClickeado == panelActivo;
-                    String error = motorGrafico.jugarEntrenador(entrenadorPendiente.getIndiceMano(), true,
+                    controlador.jugarEntrenador(entrenadorPendiente.getIndiceMano(), true,
                         objetivoActivo, objetivoActivo ? -1 : indiceBanca(panelClickeado));
-                    if (error != null) {
-                        JOptionPane.showMessageDialog(Tablero.this, error);
-                    } else {
-                        registrarEvento(motorGrafico.obtenerEstadoJuego().getJugadorActivo() + " usó " + entrenadorPendiente.getNombre() + " en " + objetivo.getNombre() + ".");
-                        actualizar();
-                        actualizarMano();
-                    }
                 } else {
                     // Si tocaste el fondo, la misma carta, un hueco vacío o al rival, se deselecciona
                     registrarEvento("Uso de " + entrenadorPendiente.getNombre() + " cancelado.");
@@ -920,9 +836,7 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
             }
 
             // Caso B: Carta Pokémon (Básico o Evolución)
-            String error = motorGrafico.seleccionarCartaMano(cartaClickeada.getIndiceMano());
-            if (error != null) {
-                JOptionPane.showMessageDialog(Tablero.this, error);
+            if (!controlador.seleccionarCartaMano(cartaClickeada.getIndiceMano())) {
                 return;
             }
             cartaSeleccionada = cartaClickeada;
@@ -948,13 +862,10 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
         // 6. SEGUNDO CLIC: El jugador tocó Activo o Banca propia
         if (cartaSeleccionada != null) {
             boolean esActivo = (panelClickeado == panelActivo);
-            String error = motorGrafico.jugarCartaEnCampo(cartaSeleccionada.getIndiceMano(), esActivo,
-                objetivo != null, esActivo, esActivo ? -1 : indiceBanca(panelClickeado));
-            if (error != null) {
-                JOptionPane.showMessageDialog(Tablero.this, error);
+            if (!controlador.jugarCartaEnCampo(cartaSeleccionada.getIndiceMano(), esActivo,
+                objetivo != null, esActivo, esActivo ? -1 : indiceBanca(panelClickeado))) {
                 return;
             }
-            registrarEvento("Jugaste: " + cartaSeleccionada.getNombre());
             cartaSeleccionada = null;
             limpiarBordesMano();
             actualizar();
@@ -964,30 +875,26 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
 
         if (energiaSeleccionada) {
             if (objetivo == null) {
-                JOptionPane.showMessageDialog(Tablero.this, "Selecciona un Pokémon en tu campo para adjuntar la energía.");
+                JOptionPane.showMessageDialog(VistaGUI.this, "Selecciona un Pokémon en tu campo para adjuntar la energía.");
                 return;
             }
             boolean objetivoActivo = panelClickeado == panelActivo;
-            String error = motorGrafico.adjuntarEnergia(objetivoActivo,
-                objetivoActivo ? -1 : indiceBanca(panelClickeado));
-            if (error != null) {
-                JOptionPane.showMessageDialog(Tablero.this, error);
+            if (!controlador.adjuntarEnergia(objetivoActivo,
+                objetivoActivo ? -1 : indiceBanca(panelClickeado))) {
                 return;
             }
             energiaSeleccionada = false;
-            registrarEvento("Energía adjuntada a " + objetivo.getNombre() + ".");
-            actualizar();
             return;
         }
 
         if (panelClickeado == panelActivo && objetivo != null) {
-            int costo = motorGrafico.obtenerEstadoJuego().getJugador().getCostoRetiradaActual();
+            int costo = estado.getJugador().getCostoRetiradaActual();
             panelInformacion.cargarPokemon(objetivo, costo);
             int x = (panelFondo.getWidth() - popup.getPreferredSize().width) / 2;
             int y = (panelFondo.getHeight() - popup.getPreferredSize().height) / 2;
             popup.show(panelFondo, x, y);
         } else {
-            JOptionPane.showMessageDialog(Tablero.this, "Primero selecciona una carta de tu mano");
+            JOptionPane.showMessageDialog(VistaGUI.this, "Primero selecciona una carta de tu mano");
         }
     }
 };
@@ -1019,7 +926,8 @@ private void conectarEventos() {
 
 }
     private void actualizarManoRival() {
-    EstadoJuego.JugadorVista rival = motorGrafico.obtenerEstadoJuego().getOponente();
+    if (estado == null) return;
+    EstadoJuego.JugadorVista rival = estado.getOponente();
     int anchoCarta = (int) Math.round(CARD_WIDTH * escalaCartas);
     int altoCarta = (int) Math.round(CARD_HEIGHT * escalaCartas);
 
@@ -1049,7 +957,7 @@ private void conectarEventos() {
 }
 
     private void actualizar() {
-        EstadoJuego estado = motorGrafico.obtenerEstadoJuego();
+        if (estado == null) return;
         EstadoJuego.JugadorVista propio = estado.getJugador();
         EstadoJuego.JugadorVista rival = estado.getOponente();
 
@@ -1094,6 +1002,45 @@ private void conectarEventos() {
     private int indiceBanca(PokemonPanel panel) {
         // En la vista panelBanco3 muestra la primera posición y panelBanco1 la segunda.
         return panel == panelBanco3 ? 0 : panel == panelBanco1 ? 1 : -1;
+    }
+
+    @Override public void mostrarEstado(EstadoJuego estado) {
+        this.estado = estado;
+        actualizar();
+        actualizarMano();
+        actualizarManoRival();
+    }
+
+    @Override public void mostrarCambioTurno(String nombre) {
+        new PantallaCambio(null, nombre, "/Cartas_POCKETCG/PantallaCambioTurno.jpeg").setVisible(true);
+        registrarEvento("Turno " + (estado == null ? "" : estado.getNumeroTurno()) + " - Juega: " + nombre);
+        limpiarSelecciones();
+    }
+
+    @Override public void mostrarMensaje(String mensaje) { registrarEvento(mensaje); }
+
+    @Override public void mostrarError(String error) { JOptionPane.showMessageDialog(this, error); }
+
+    @Override public void solicitarRetirada() {
+        eligiendoRetirada = true;
+        panelBanco1.setBorder(BorderFactory.createLineBorder(Color.CYAN, 3));
+        panelBanco3.setBorder(BorderFactory.createLineBorder(Color.CYAN, 3));
+        registrarEvento("Selecciona un Pokémon de tu banca para completar la retirada.");
+    }
+
+    @Override public void solicitarReemplazoActivo() {
+        eligiendoReemplazo = true;
+        panelBanco1.setBorder(BorderFactory.createLineBorder(Color.ORANGE, 3));
+        panelBanco3.setBorder(BorderFactory.createLineBorder(Color.ORANGE, 3));
+        registrarEvento("Tu Pokémon activo fue derrotado. Elige uno de la banca.");
+    }
+
+    @Override public void anunciarGanador(String nombreGanador, String texto) {
+        int opcion = JOptionPane.showOptionDialog(this, nombreGanador + "\n" + texto,
+            "Fin de la partida", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+            null, new Object[] {"Jugar otra partida", "Salir"}, "Jugar otra partida");
+        if (opcion == 0) new ConfiguracionPartida(controlador, this).setVisible(true);
+        dispose();
     }
 
 };
