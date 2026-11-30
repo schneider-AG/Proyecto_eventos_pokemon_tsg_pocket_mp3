@@ -10,6 +10,7 @@ import modelo.Ataque;
 import modelo.Carta;
 import modelo.Pokemon;
 
+@SuppressWarnings({"serial", "this-escape"})
 public class PanelPopup extends javax.swing.JFrame {
     
     private Image imagenFondo;
