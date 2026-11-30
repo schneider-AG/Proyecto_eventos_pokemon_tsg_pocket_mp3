@@ -124,29 +124,6 @@ public class Jugador {
         return true;
     }
 
-    
-    public boolean retirarPokemonActivo(Pokemon nuevoActivo) {
-        Pokemon activo = this.campo.getPokemonActivo();
-        if (activo == null || nuevoActivo == null) {
-            return false;
-        }
-        if (!this.campo.getBanco().contains(nuevoActivo)) {
-            return false;
-        }
-        int costo = getCostoRetirada();
-        List<TipoEnergia> energias = activo.getEnergias();
-        if (energias.size() < costo) {
-            return false;
-        }
-        for (int i = 0; i < costo; i++) {
-            energias.remove(energias.size() - 1);
-        }
-        this.campo.getBanco().remove(nuevoActivo);
-        this.campo.colocarActivo(nuevoActivo);
-        this.campo.agregarABanco(activo);
-        return true;
-    }
-
     public int getCostoRetirada() {
         Pokemon activo = campo.getPokemonActivo();
         if (activo == null){
@@ -294,7 +271,7 @@ public boolean promoverDeBanca(Pokemon elegido) {
     }
 
     public void generarEnergiaTurno(int turno) {
-        if(turno > 1){
+        if(turnosJugados > 1){
         zonaEnergia.generarEnergia();
         }
     }
@@ -335,6 +312,24 @@ public boolean promoverDeBanca(Pokemon elegido) {
     public boolean yaAtacoEsteTurno() {
         return this.yaAtacoEsteTurno;
     }
+
+    public String validarRetirada() {
+        if (isYaRetiroEsteTurno()) {
+            return "Ya retiraste un Pokémon en este turno.";
+    }
+    Pokemon activo = getCampo().getPokemonActivo();
+    if (activo == null) {
+        return "No tienes un Pokémon activo.";
+    }
+    if (getCampo().getBanco().isEmpty()) {
+        return "No tienes Pokémon en la banca para realizar el cambio.";
+    }
+    int costo = getCostoRetirada();
+    if (activo.getEnergias().size() < costo) {
+        return activo.getNombre() + " necesita " + costo + " energía(s) para retirarse.";
+    }
+    return null;
+}
 
     public String motivoNoEvolucion(Pokemon objetivo, Carta carta) {
 

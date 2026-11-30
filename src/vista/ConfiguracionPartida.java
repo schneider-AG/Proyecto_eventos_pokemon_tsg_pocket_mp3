@@ -19,11 +19,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-import modelo.CatalogoCartas;
-import modelo.Jugador;
-import modelo.Mazo;
-import modelo.MotorGrafico;
-import modelo.ZonaEnergia;
+import Controlador.ControladorJuego;
 
 
 public class ConfiguracionPartida extends JFrame {
@@ -32,6 +28,8 @@ public class ConfiguracionPartida extends JFrame {
     private static final Color TINTA = new Color(30, 41, 59);
     private static final Color SECUNDARIO = new Color(100, 116, 139);
     private static final Color ACENTO = new Color(37, 99, 235);
+    ControladorJuego controlador;
+    VistaGUI vista;
 
     private static final String[] MAZOS = {
         "Selecciona un mazo",
@@ -45,7 +43,9 @@ public class ConfiguracionPartida extends JFrame {
     private final JComboBox<String> mazoJugador1 = new JComboBox<>(MAZOS);
     private final JComboBox<String> mazoJugador2 = new JComboBox<>(MAZOS);
 
-    public ConfiguracionPartida() {
+    public ConfiguracionPartida(ControladorJuego controlador, VistaGUI vista) {
+        this.controlador = controlador;
+        this.vista = vista;
         super("Pokémon TCG Pocket | Nueva partida");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setContentPane(construirContenido());
@@ -164,25 +164,8 @@ public class ConfiguracionPartida extends JFrame {
             return;
         }
 
-        CatalogoCartas catalogo = new CatalogoCartas();
-        Mazo mazo1 = catalogo.crearMazoPredefinido(opcionMazo1);
-        Mazo mazo2 = catalogo.crearMazoPredefinido(opcionMazo2);
-        if (mazo1 == null || mazo2 == null) {
-            JOptionPane.showMessageDialog(
-                this,
-                "No se pudieron preparar los mazos seleccionados.",
-                "Error al iniciar",
-                JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        Jugador jugador1 = new Jugador(nombre1, mazo1, new ZonaEnergia(mazo1.getTiposEnergia()));
-        Jugador jugador2 = new Jugador(nombre2, mazo2, new ZonaEnergia(mazo2.getTiposEnergia()));
-        MotorGrafico motor = new MotorGrafico(jugador1, jugador2);
-
-        Tablero tablero = new Tablero(motor);
         dispose();
-        tablero.setVisible(true);
+        vista.mostrar();
+        controlador.iniciarPartida(nombre1,opcionMazo1, nombre2, opcionMazo2);
     }
 }

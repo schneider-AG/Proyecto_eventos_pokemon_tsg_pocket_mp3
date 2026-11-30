@@ -2,14 +2,14 @@ package vista;
 
 import java.util.List;
 
+import Controlador.ControladorJuego;
 import modelo.Carta;
-import modelo.MotorGrafico;
 import modelo.Pokemon;
 import modelo.TipoEnergia;
 
 public interface VistaJuego {
     
-    void iniciar(MotorGrafico controlador);
+    void iniciar(ControladorJuego controlador);
 
     void mostrarCampo(Pokemon activo, List<Pokemon> banca,
                       Pokemon activoRival, List<Pokemon> bancaRival);
@@ -17,10 +17,13 @@ public interface VistaJuego {
     void mostrarEnergia(TipoEnergia disponible);
     void mostrarMarcador(int premiosPropios, int premiosRival,
                          int cartasMazoPropio, int cartasMazoRival);
+    void mostrarNombres(String propio, String rival);
     void mostrarTurno(int turno, String nombreJugador);
-
+    void mostrarCambioTurno(String nombre);
     void mostrarMensaje(String mensaje);
     void mostrarError(String error);
+    void solicitarRetirada();
+    void mostrarCostoRetirada(int costo);
     void solicitarReemplazoActivo();
-    void anunciarGanador(String texto);
+    void anunciarGanador(String nombreGanador, String texto);
 }

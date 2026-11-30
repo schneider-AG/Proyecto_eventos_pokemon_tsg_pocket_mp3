@@ -2,15 +2,15 @@ package vista;
 
 import java.util.List;
 
+import Controlador.ControladorJuego;
 import modelo.Carta;
-import modelo.MotorGrafico;
 import modelo.Pokemon;
 import modelo.TipoEnergia;
 
 public class VistaConsola implements VistaJuego{
 
     @Override
-    public void iniciar(MotorGrafico controlador) {
+    public void iniciar(ControladorJuego controlador) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'iniciar'");
     }
@@ -64,10 +64,32 @@ public class VistaConsola implements VistaJuego{
     }
 
     @Override
-    public void anunciarGanador(String texto)
-    {
+    public void mostrarNombres(String propio, String rival) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'mostrarNombres'");
+    }
+
+    @Override
+    public void mostrarCambioTurno(String nombre) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'mostrarCambioTurno'");
+    }
+
+    @Override
+    public void solicitarRetirada() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'solicitarRetirada'");
+    }
+
+    @Override
+    public void mostrarCostoRetirada(int costo) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'mostrarCostoRetirada'");
+    }
+
+    @Override
+    public void anunciarGanador(String nombreGanador, String texto) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'anunciarGanador'");
     }
-    
 }
