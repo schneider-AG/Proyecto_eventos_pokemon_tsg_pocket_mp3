@@ -19,9 +19,10 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 
 
+@SuppressWarnings({"serial", "this-escape"})
 public class ConfiguracionPartida extends JFrame {
 
     private static final Color FONDO = new Color(241, 245, 249);
@@ -44,9 +45,9 @@ public class ConfiguracionPartida extends JFrame {
     private final JComboBox<String> mazoJugador2 = new JComboBox<>(MAZOS);
 
     public ConfiguracionPartida(ControladorJuego controlador, VistaGUI vista) {
+        super("Pokémon TCG Pocket | Nueva partida");
         this.controlador = controlador;
         this.vista = vista;
-        super("Pokémon TCG Pocket | Nueva partida");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setContentPane(construirContenido());
         setMinimumSize(new Dimension(820, 540));
