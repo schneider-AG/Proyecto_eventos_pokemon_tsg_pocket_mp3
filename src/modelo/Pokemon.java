@@ -40,7 +40,7 @@ public abstract class Pokemon extends Carta{
     }
 
     public boolean puedeAtacar(Ataque ataque) {
-        if (ataque == null || this.energias.isEmpty()) {
+        if (ataque == null || !this.ataques.contains(ataque) || this.energias.isEmpty()) {
             return false;
         }
 

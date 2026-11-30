@@ -1,95 +1,36 @@
 package vista;
 
-import java.util.List;
-
 import controlador.ControladorJuego;
-import modelo.Carta;
-import modelo.Pokemon;
-import modelo.TipoEnergia;
+import modelo.EstadoJuego;
 
-public class VistaConsola implements VistaJuego{
-
-    @Override
-    public void iniciar(ControladorJuego controlador) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'iniciar'");
+/** Vista de consola que consume únicamente el snapshot inmutable de partida. */
+public class VistaConsola implements VistaJuego {
+    @Override public void iniciar(ControladorJuego controlador) {
+        System.out.println("Vista de consola preparada. La partida se inicia desde el controlador.");
     }
 
-    @Override
-    public void mostrarCampo(Pokemon activo, List<Pokemon> banca, Pokemon activoRival, List<Pokemon> bancaRival) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarCampo'");
+    @Override public void mostrarEstado(EstadoJuego estado) {
+        System.out.println("Turno " + estado.getNumeroTurno() + " - " + estado.getJugadorActivo());
+        mostrarJugador(estado.getJugador());
+        mostrarJugador(estado.getOponente());
     }
 
-    @Override
-    public void mostrarMano(List<Carta> mano, int cartasManoRival) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarMano'");
+    private void mostrarJugador(EstadoJuego.JugadorVista jugador) {
+        System.out.println(jugador.getNombre() + " | premios " + jugador.getPuntos() + "/" + jugador.getPuntosMeta()
+            + " | mazo " + jugador.getCartasEnMazo());
+        if (jugador.getActivo() != null) {
+            var activo = jugador.getActivo();
+            System.out.println("  Activo: " + activo.getNombre() + " " + activo.getPsActual() + "/" + activo.getPsMaximos());
+        }
+        System.out.println("  Banca: " + jugador.getBanca().stream().map(EstadoJuego.PokemonVista::getNombre).toList());
+        System.out.println("  Mano: " + jugador.getMano().stream().map(EstadoJuego.CartaVista::getNombre).toList());
+        System.out.println("  Energía disponible: " + jugador.getEnergiaDisponible());
     }
 
-    @Override
-    public void mostrarEnergia(TipoEnergia disponible) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarEnergia'");
-    }
-
-    @Override
-    public void mostrarMarcador(int premiosPropios, int premiosRival, int cartasMazoPropio, int cartasMazoRival) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarMarcador'");
-    }
-
-    @Override
-    public void mostrarTurno(int turno, String nombreJugador) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarTurno'");
-    }
-
-    @Override
-    public void mostrarMensaje(String mensaje) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarMensaje'");
-    }
-
-    @Override
-    public void mostrarError(String error) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarError'");
-    }
-
-    @Override
-    public void solicitarReemplazoActivo() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'solicitarReemplazoActivo'");
-    }
-
-    @Override
-    public void mostrarNombres(String propio, String rival) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarNombres'");
-    }
-
-    @Override
-    public void mostrarCambioTurno(String nombre) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarCambioTurno'");
-    }
-
-    @Override
-    public void solicitarRetirada() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'solicitarRetirada'");
-    }
-
-    @Override
-    public void mostrarCostoRetirada(int costo) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'mostrarCostoRetirada'");
-    }
-
-    @Override
-    public void anunciarGanador(String nombreGanador, String texto) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'anunciarGanador'");
-    }
+    @Override public void mostrarCambioTurno(String nombre) { mostrarMensaje("Turno de " + nombre); }
+    @Override public void mostrarMensaje(String mensaje) { System.out.println(mensaje); }
+    @Override public void mostrarError(String error) { System.out.println("Error: " + error); }
+    @Override public void solicitarRetirada() { mostrarMensaje("Selecciona un Pokémon de la banca para retirarlo."); }
+    @Override public void solicitarReemplazoActivo() { mostrarMensaje("Selecciona un Pokémon de la banca para reemplazar al activo."); }
+    @Override public void anunciarGanador(String nombre, String texto) { mostrarMensaje("Ganador: " + nombre + " (" + texto + ")"); }
 }

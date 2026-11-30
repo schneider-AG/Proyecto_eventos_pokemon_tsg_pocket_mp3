@@ -1,9 +1,7 @@
 package vista;
 
-import modelo.Carta;
-import modelo.Entrenador;
-import modelo.Pokemon;
 import modelo.TipoEnergia;
+import modelo.EstadoJuego;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -24,7 +22,8 @@ import javax.swing.JPanel;
 
 public class PokemonPanel extends JPanel {
 
-    private Carta carta;
+    private EstadoJuego.CartaVista cartaVista;
+    private EstadoJuego.PokemonVista pokemonVista;
 
     private static final int ALTO_BARRA = 14;
     private static final int ESPACIO = 2;
@@ -33,19 +32,17 @@ public class PokemonPanel extends JPanel {
     private boolean modoMano = false;
     private Image imagenFondo;
     
-    public Carta getCarta() {
-        return carta;
-    }
+    public EstadoJuego.CartaVista getCartaVista() { return cartaVista; }
+    public EstadoJuego.PokemonVista getPokemonVista() { return pokemonVista; }
 
     /**
      * Creates new form NewJPanel
      */
-    public PokemonPanel(Carta carta, boolean modoMano) {
-        this.carta = carta;
+    public PokemonPanel(boolean modoMano) {
         this.modoMano = modoMano;
         initComponents();
         setOpaque(true);
-        mostrar(carta);
+        mostrarImagenYLimpiar(null);
     }
 
     /** Panel (centrado) donde se agregan los labels de energía. */
@@ -119,8 +116,8 @@ public void setImagen(ImageIcon icono) {
         add(panelInferior, BorderLayout.SOUTH);
     }
 
-    private void actualizarEnergias(Pokemon p) {
-        if (p == null) {
+    private void actualizarEnergias(List<TipoEnergia> energias) {
+        if (energias == null) {
             tiposEnPanel.clear();
             labelsEnergia.clear();
             panelEnergia.removeAll();
@@ -129,7 +126,7 @@ public void setImagen(ImageIcon icono) {
 
         // 1. Elimina de panelEnergia los tipos que ya no tenga el Pokémon
         for (int i = tiposEnPanel.size() - 1; i >= 0; i--) {
-            if (!p.getEnergias().contains(tiposEnPanel.get(i))) {
+            if (!energias.contains(tiposEnPanel.get(i))) {
                 panelEnergia.remove(labelsEnergia.get(i));
                 tiposEnPanel.remove(i);
                 labelsEnergia.remove(i);
@@ -138,10 +135,10 @@ public void setImagen(ImageIcon icono) {
 
         // 2. Si el tipo ya está en panelEnergia, solo actualiza el número con setText;
         //    si es un tipo nuevo (máximo 3), crea el JLabel con su ícono y lo agrega centrado.
-        int lado = getLadoEnergia(p.getEnergias().size());
+        int lado = getLadoEnergia(energias.size());
 
-        for (TipoEnergia tipo : p.getEnergias()) {
-            int cantidad = contarEnergias(p, tipo);
+        for (TipoEnergia tipo : energias) {
+            int cantidad = contarEnergias(energias, tipo);
             int indice = tiposEnPanel.indexOf(tipo);
 
             if (indice != -1) {
@@ -162,9 +159,9 @@ public void setImagen(ImageIcon icono) {
         }
     }
 
-    private int contarEnergias(Pokemon p, TipoEnergia buscada) {
+    private int contarEnergias(List<TipoEnergia> energias, TipoEnergia buscada) {
         int total = 0;
-        for (TipoEnergia t : p.getEnergias()) {
+        for (TipoEnergia t : energias) {
             if (t == buscada) {
                 total++;
             }
@@ -172,52 +169,40 @@ public void setImagen(ImageIcon icono) {
         return total;
     }
 
-    private void cargarImagenCarta(Carta c) {
-    if (c == null || c.getRutaImagen() == null) {
-        setImagen(null);
-        return;
-    }
-
-    // Busca el archivo dentro de src/Media/... igual que en Tablero
-    java.net.URL url = getClass().getResource(c.getRutaImagen());
-    if (url != null) {
-        setImagen(new ImageIcon(url));
-    } else {
-        setImagen(null);
-    }
-}
-    
-    public void mostrar(Carta c) {
-    this.carta = c;
-
-    if (c == null) {
-        this.imagenFondo = null;
+    public void mostrarCartaVista(EstadoJuego.CartaVista vista) {
+        cartaVista = vista; pokemonVista = null;
+        if (vista == null) { mostrarImagenYLimpiar(null); return; }
+        cargarImagenCarta(vista.getRutaImagen());
         barraPs.setVisible(false);
-        actualizarEnergias(null);
-        return;
+        actualizarEnergias((List<TipoEnergia>) null);
+        revalidate(); repaint();
     }
-    cargarImagenCarta(c);
 
-    if(modoMano){
-
-        barraPs.setVisible(false);
-        actualizarEnergias(null);
-    } else if (c instanceof Pokemon) {
-        Pokemon p = (Pokemon) c;
+    public void mostrarPokemonVista(EstadoJuego.PokemonVista vista) {
+        cartaVista = null; pokemonVista = vista;
+        if (vista == null) { mostrarImagenYLimpiar(null); return; }
+        cargarImagenCarta(vista.getRutaImagen());
         barraPs.setVisible(true);
-        barraPs.setMaximum(p.getPsMaximo());
-        barraPs.setValue(p.getPsActual());
+        barraPs.setMaximum(vista.getPsMaximos());
+        barraPs.setValue(vista.getPsActual());
         barraPs.setStringPainted(true);
-        barraPs.setString(p.getPsActual() + " / " + p.getPsMaximo());
-        actualizarEnergias(p);
-    } else if (c instanceof Entrenador) {
-        barraPs.setVisible(false);
-        actualizarEnergias(null);
+        barraPs.setString(vista.getPsActual() + " / " + vista.getPsMaximos());
+        actualizarEnergias(vista.getEnergias());
+        revalidate(); repaint();
     }
 
-    revalidate();
-    repaint();
-}
+    private void mostrarImagenYLimpiar(String ruta) {
+        if (ruta == null) setImagen(null); else cargarImagenCarta(ruta);
+        barraPs.setVisible(false);
+        actualizarEnergias((List<TipoEnergia>) null);
+        revalidate(); repaint();
+    }
+
+    private void cargarImagenCarta(String ruta) {
+        if (ruta == null) { setImagen(null); return; }
+        java.net.URL url = getClass().getResource(ruta);
+        setImagen(url == null ? null : new ImageIcon(url));
+    }
 
     // Variables declaration - do not modify    
     private JPanel panelEnergia;                 
