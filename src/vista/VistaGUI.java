@@ -33,7 +33,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 import modelo.Carta;
 import modelo.Entrenador;
 import modelo.Pokemon;
