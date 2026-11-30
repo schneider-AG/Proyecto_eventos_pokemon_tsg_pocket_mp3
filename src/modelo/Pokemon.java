@@ -88,11 +88,7 @@ public abstract class Pokemon extends Carta{
             return;
         }
         
-        this.psActual -= cantidadDanio;
-
-        if(this.psActual <= 0){
-            this.psActual = 0;
-        }
+        this.psActual = (short) Math.max(0, this.psActual - cantidadDanio);
 
     }
 
@@ -101,11 +97,7 @@ public abstract class Pokemon extends Carta{
             return;
         }
 
-        this.psActual += cantidadCuracion;
-
-        if(this.psActual >= this.psMaximo){
-            this.psActual = this.psMaximo;
-        }
+        this.psActual = (short) Math.min(this.psMaximo, this.psActual + cantidadCuracion);
 
     }
 
