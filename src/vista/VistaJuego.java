@@ -2,7 +2,7 @@ package vista;
 
 import java.util.List;
 
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 import modelo.Carta;
 import modelo.Pokemon;
 import modelo.TipoEnergia;
