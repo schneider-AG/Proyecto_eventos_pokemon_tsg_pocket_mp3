@@ -341,4 +341,9 @@ public int getTurno() {
     return turno;
 }
 
+    public EstadoJuego obtenerEstadoJuego() {
+        obtenerGanador();
+        return new EstadoJuego(this);
+    }
+
 }

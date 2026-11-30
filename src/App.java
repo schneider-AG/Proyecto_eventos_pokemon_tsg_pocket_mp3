@@ -1,4 +1,4 @@
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 import vista.VistaGUI;
 import vista.VistaJuego;
 

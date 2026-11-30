@@ -2,19 +2,29 @@ package vista;
 
 import java.util.List;
 
-import Controlador.ControladorJuego;
-import modelo.Carta;
-import modelo.Pokemon;
-import modelo.TipoEnergia;
+import controlador.ControladorJuego;
+import modelo.EstadoJuego;
 
 public interface VistaJuego {
     
     void iniciar(ControladorJuego controlador);
 
-    void mostrarCampo(Pokemon activo, List<Pokemon> banca,
-                      Pokemon activoRival, List<Pokemon> bancaRival);
-    void mostrarMano(List<Carta> mano, int cartasManoRival);
-    void mostrarEnergia(TipoEnergia disponible);
+    default void mostrarEstado(EstadoJuego estado) {
+        var propio = estado.getJugadorActivo();
+        var rival = estado.getJugadorRival();
+        mostrarTurno(estado.getTurno(), propio.getNombre());
+        mostrarNombres(propio.getNombre(), rival.getNombre());
+        mostrarCampo(propio.getActivo(), propio.getBanca(), rival.getActivo(), rival.getBanca());
+        mostrarCostoRetirada(propio.getCostoRetirada());
+        mostrarMano(propio.getMano(), rival.getCantidadCartasMano());
+        mostrarEnergia(propio.getEnergiaDisponible());
+        mostrarMarcador(propio.getPremios(), rival.getPremios(), propio.getCartasMazo(), rival.getCartasMazo());
+    }
+
+    void mostrarCampo(modelo.Pokemon activo, List<modelo.Pokemon> banca,
+                      modelo.Pokemon activoRival, List<modelo.Pokemon> bancaRival);
+    void mostrarMano(List<modelo.Carta> mano, int cartasManoRival);
+    void mostrarEnergia(modelo.TipoEnergia disponible);
     void mostrarMarcador(int premiosPropios, int premiosRival,
                          int cartasMazoPropio, int cartasMazoRival);
     void mostrarNombres(String propio, String rival);
