@@ -2,11 +2,12 @@ package vista;
 
 import javax.swing.JPanel;
 
-import Controlador.ControladorJuego;
+import controlador.ControladorJuego;
 
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
+@SuppressWarnings({"serial", "this-escape"})
 public class PantallaInicio extends javax.swing.JFrame {
     
     ControladorJuego controlador;
