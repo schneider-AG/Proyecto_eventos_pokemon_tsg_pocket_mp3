@@ -1,4 +1,4 @@
-package Controlador;
+package controlador;
 
 import modelo.Carta;
 import modelo.CatalogoCartas;
