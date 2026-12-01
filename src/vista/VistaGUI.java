@@ -35,7 +35,6 @@ import javax.swing.JTextArea;
 import controlador.ControladorJuego;
 import modelo.EstadoJuego;
 import modelo.TipoEnergia;
-
 @SuppressWarnings({"serial", "this-escape"})
 public class VistaGUI extends JFrame implements VistaJuego {
 
@@ -97,8 +96,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         panelFondo.setLayout(new BorderLayout());
 
         JPanel contenido = new JPanel(new GridBagLayout());
-        contenido.setOpaque(true);
-        contenido.setBackground(panelFondo.getBackground());
+        contenido.setOpaque(false);
         contenido.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         panelFondo.add(contenido, BorderLayout.CENTER);
 
@@ -398,7 +396,7 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
 
     private void initComponents() {
 
-        panelFondo = new PanelFondo("");
+        panelFondo = new PanelFondo("/Cartas_POCKETCG/Playmat.png");
         jLabel3 = new JLabel();
         jLabel4 = new JLabel();
         panelBanco1 = new PokemonPanel(false);
