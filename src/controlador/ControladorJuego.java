@@ -1,5 +1,6 @@
 package controlador;
 
+import java.util.List;
 import modelo.CatalogoCartas;
 import modelo.EstadoJuego;
 import modelo.MotorJuego;
@@ -21,11 +22,17 @@ public class ControladorJuego {
 
     public void inicializacion() { vista.iniciar(this); }
 
+    public List<String> getNombresMazos() { return new CatalogoCartas().getNombreMazos(); }
+
     public void iniciarPartida(String nombre1, int mazo1, String nombre2, int mazo2) {
         try {
             CatalogoCartas catalogo = new CatalogoCartas();
             Mazo m1 = catalogo.crearMazoPredefinido(mazo1);
             Mazo m2 = catalogo.crearMazoPredefinido(mazo2);
+            if (m1 == null || m2 == null) {
+                vista.mostrarError("Selecciona un mazo válido para cada jugador.");
+                return;
+            }
             Jugador j1 = new Jugador(nombre1, m1, new ZonaEnergia(m1.getTiposEnergia()));
             Jugador j2 = new Jugador(nombre2, m2, new ZonaEnergia(m2.getTiposEnergia()));
             juego = new MotorJuego(j1, j2);
