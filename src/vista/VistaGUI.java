@@ -396,7 +396,8 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
 
     private void initComponents() {
 
-        panelFondo = new PanelFondo("/Cartas_POCKETCG/Playmat.png");
+        panelFondo = new PanelFondo("/Cartas_POCKETCG/Playmat3.png");
+        System.out.println(getClass().getResource("/Cartas_POCKETCG/Playmat3.png"));
         jLabel3 = new JLabel();
         jLabel4 = new JLabel();
         panelBanco1 = new PokemonPanel(false);

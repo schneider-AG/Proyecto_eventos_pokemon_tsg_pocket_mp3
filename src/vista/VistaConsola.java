@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Scanner;
 
 import controlador.ControladorJuego;
-import modelo.CatalogoCartas;
 import modelo.EstadoJuego;
 
 /** Vista de texto que solo consume snapshots y envía acciones al controlador. */
@@ -47,7 +46,7 @@ public final class VistaConsola implements VistaJuego {
     }
 
     private int elegirMazo(String jugador) {
-        List<String> mazos = new CatalogoCartas().getNombreMazos();
+        List<String> mazos = controlador.getNombresMazos();
         System.out.println(jugador + ", elige mazo (Q para cancelar):");
         for (int i = 0; i < mazos.size(); i++) {
             System.out.printf("%d. %s%n", i + 1, mazos.get(i));
