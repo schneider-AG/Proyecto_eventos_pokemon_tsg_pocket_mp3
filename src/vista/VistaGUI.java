@@ -32,10 +32,11 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
+import java.util.Random;
+
 import controlador.ControladorJuego;
 import modelo.EstadoJuego;
 import modelo.TipoEnergia;
-
 @SuppressWarnings({"serial", "this-escape"})
 public class VistaGUI extends JFrame implements VistaJuego {
 
@@ -76,17 +77,6 @@ public class VistaGUI extends JFrame implements VistaJuego {
 
     public void mostrar() { setVisible(true); }
 
-    private void reiniciarVista() {
-        estado = null;
-        cartaSeleccionada = null;
-        entrenadorPendiente = null;
-        energiaSeleccionada = false;
-        eligiendoRetirada = false;
-        eligiendoReemplazo = false;
-        jTextArea1.setText("");
-        popup.setVisible(false);
-    }
-
     private void armarInterfaz() {
         panelActivoRival = new PokemonPanel(false);
         panelActivoRival.setBackground(panelActivo.getBackground());
@@ -97,8 +87,7 @@ public class VistaGUI extends JFrame implements VistaJuego {
         panelFondo.setLayout(new BorderLayout());
 
         JPanel contenido = new JPanel(new GridBagLayout());
-        contenido.setOpaque(true);
-        contenido.setBackground(panelFondo.getBackground());
+        contenido.setOpaque(false);
         contenido.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         panelFondo.add(contenido, BorderLayout.CENTER);
 
@@ -366,23 +355,23 @@ public class VistaGUI extends JFrame implements VistaJuego {
     }
 }
 
-private final MouseAdapter mostrarCarta = new MouseAdapter() {
-    @Override
-    public void mouseEntered(MouseEvent e) {
-        PokemonPanel panel = (PokemonPanel) e.getSource();
-        EstadoJuego.CartaVista carta = panel.getCartaVista();
-        EstadoJuego.PokemonVista pokemon = panel.getPokemonVista();
-        String ruta = carta != null ? carta.getRutaImagen()
-            : pokemon != null ? pokemon.getRutaImagen() : null;
-        if (ruta == null) return;
+    private final MouseAdapter mostrarCarta = new MouseAdapter() {
+        @Override
+        public void mouseEntered(MouseEvent e) {
+            PokemonPanel panel = (PokemonPanel) e.getSource();
+            EstadoJuego.CartaVista carta = panel.getCartaVista();
+            EstadoJuego.PokemonVista pokemon = panel.getPokemonVista();
+            String ruta = carta != null ? carta.getRutaImagen()
+                : pokemon != null ? pokemon.getRutaImagen() : null;
+            if (ruta == null) return;
 
-        panelVistaPrevia.cargarSoloImagen(ruta);
-        JPanel vp = panelVistaPrevia.getPanel();
+            panelVistaPrevia.cargarSoloImagen(ruta);
+            JPanel vp = panelVistaPrevia.getPanel();
 
-        // Al lado izquierdo
-        vp.setLocation(50,
-                       (getLayeredPane().getHeight() - vp.getHeight()) / 2);
-        vp.setVisible(true);
+            // Al lado izquierdo
+            vp.setLocation(50,
+                        (getLayeredPane().getHeight() - vp.getHeight()) / 2);
+            vp.setVisible(true);
     }
 
     @Override
@@ -396,9 +385,25 @@ private final MouseAdapter mostrarCarta = new MouseAdapter() {
     }
 };
 
-    private void initComponents() {
+    private String escogerFondo() {
+        Random random = new Random();
+        int opcion = random.nextInt(4) + 1;
+        switch (opcion) {
+            case 1:
+                return "/Cartas_POCKETCG/Playmat.png";
+            case 2:
+                return "/Cartas_POCKETCG/Playmat2.png";
+            case 3:
+                return "/Cartas_POCKETCG/Playmat3.png";
+            case 4:
+                return "/Cartas_POCKETCG/Playmat4.png";
+            default:
+                return "/Cartas_POCKETCG/Playmat.png";
+        }
+    }
 
-        panelFondo = new PanelFondo("");
+    private void initComponents() {
+        panelFondo = new PanelFondo(escogerFondo());
         jLabel3 = new JLabel();
         jLabel4 = new JLabel();
         panelBanco1 = new PokemonPanel(false);
@@ -766,7 +771,6 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
                 panelBanco3.setBorder(null);
 
                 if (retirado) {
-                    registrarEvento(objetivo.getNombre() + " entra al puesto Activo por retirada.");
                     actualizar();
                 }
             } else {

@@ -211,7 +211,7 @@ private PokemonBasico crearCharmander() {
             TipoEnergia.FUEGO,
             (short)60,
             (short)60,
-            (byte)1
+            (byte)1 
         );
 
     charmander.agregarAtaque(
@@ -219,7 +219,7 @@ private PokemonBasico crearCharmander() {
             "Ascuas",
             1,
             TipoEnergia.FUEGO,
-            20
+            30
         )
     );
 
@@ -289,10 +289,10 @@ private PokemonEx crearMewtwoEx() {
 
     mewtwo.agregarAtaque(
         new Ataque(
-            "Confusion",
-            1,
+            "Ataque Psíquico",
+            2,
             TipoEnergia.PSIQUICO,
-            30
+            50
         )
     );
 
@@ -301,7 +301,7 @@ private PokemonEx crearMewtwoEx() {
             "Psicorrayo",
             3,
             TipoEnergia.PSIQUICO,
-            60
+            150
         )
     );
 
@@ -322,7 +322,7 @@ private PokemonEx crearZapdosEx() {
 
     zapdos.agregarAtaque(
         new Ataque(
-            "Voltio Cruel",
+            "Picotazo",
             1,
             TipoEnergia.ELECTRICO,
             30
@@ -331,10 +331,10 @@ private PokemonEx crearZapdosEx() {
 
     zapdos.agregarAtaque(
         new Ataque(
-            "Tormenta Electrica",
+            "Tormenta Eléctrica",
             3,
             TipoEnergia.ELECTRICO,
-            70
+            100
         )
     );
 
@@ -404,7 +404,7 @@ private PokemonBasico crearSnorlax() {
     snorlax.agregarAtaque(
         new Ataque(
             "Golpe cuerpo",
-            2,
+            3,
             TipoEnergia.INCOLORO,
             100
         )
@@ -428,16 +428,16 @@ private PokemonEx crearMoltresEx() {
 
     moltres.agregarAtaque(
         new Ataque(
-            "Llama Ardiente",
-            2,
+            "Aleteo",
+            1,
             TipoEnergia.FUEGO,
-            40
+            30
         )
     );
 
     moltres.agregarAtaque(
         new Ataque(
-            "Tormenta de Fuego",
+            "Danza infernal",
             3,
             TipoEnergia.FUEGO,
             70
@@ -462,9 +462,9 @@ private PokemonEx crearArticunoEx() {
     articuno.agregarAtaque(
         new Ataque(
             "Viento Helado",
-            2,
+            1,
             TipoEnergia.AGUA,
-            40
+            30
         )
     );
 
@@ -473,7 +473,7 @@ private PokemonEx crearArticunoEx() {
             "Ventisca",
             3,
             TipoEnergia.AGUA,
-            70
+            100
         )
     );
 

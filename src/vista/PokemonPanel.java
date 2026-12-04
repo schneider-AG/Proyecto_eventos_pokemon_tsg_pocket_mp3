@@ -30,7 +30,6 @@ public class PokemonPanel extends JPanel {
     private static final int ESPACIO = 2;
     private final List<TipoEnergia> tiposEnPanel = new ArrayList<>();
     private final List<JLabel> labelsEnergia = new ArrayList<>();
-    private boolean modoMano = false;
     private Image imagenFondo;
     
     public EstadoJuego.CartaVista getCartaVista() { return cartaVista; }
@@ -40,7 +39,6 @@ public class PokemonPanel extends JPanel {
      * Creates new form NewJPanel
      */
     public PokemonPanel(boolean modoMano) {
-        this.modoMano = modoMano;
         initComponents();
         setOpaque(true);
         mostrarImagenYLimpiar(null);
