@@ -771,7 +771,6 @@ private final MouseAdapter clickTablero = new MouseAdapter() {
                 panelBanco3.setBorder(null);
 
                 if (retirado) {
-                    registrarEvento(objetivo.getNombre() + " entra al puesto Activo por retirada.");
                     actualizar();
                 }
             } else {
